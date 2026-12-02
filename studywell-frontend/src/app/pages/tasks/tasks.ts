@@ -1,6 +1,15 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Api } from '../../services/api';
+
+interface TaskView {
+  id: number;
+  title: string;
+  description: string;
+  date: string;
+  priority: string;
+  completed: boolean;
+}
 
 @Component({
   selector: 'app-tasks',
@@ -8,9 +17,9 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './tasks.html',
   styleUrl: './tasks.css',
 })
-export class Tasks {
+export class Tasks implements OnInit {
 
-  tasks: any[] = [];
+  tasks: TaskView[] = [];
 
   taskTitle = '';
   taskDescription = '';
@@ -19,19 +28,47 @@ export class Tasks {
 
   editingId: number | null = null;
 
-  constructor() {
-    const savedTasks = localStorage.getItem('studywell-tasks');
+  constructor(private api: Api) {}
 
-    if (savedTasks) {
-      this.tasks = JSON.parse(savedTasks);
-    }
+  ngOnInit(): void {
+    this.loadTasks();
   }
 
-  saveTasks(): void {
-    localStorage.setItem(
-      'studywell-tasks',
-      JSON.stringify(this.tasks)
-    );
+  loadTasks(): void {
+    this.api.get<any[]>('tasks').subscribe({
+      next: list => {
+        this.tasks = list
+          .map(item => this.fromApi(item))
+          .sort((a, b) => b.id - a.id);
+      },
+      error: () => alert('Could not load your tasks.')
+    });
+  }
+
+  private fromApi(item: any): TaskView {
+    const priority: string = item.priority ?? 'MEDIUM';
+
+    return {
+      id: item.id,
+      title: item.title,
+      description: item.description ?? '',
+      date: item.deadline ?? '',
+      priority: priority.charAt(0) + priority.slice(1).toLowerCase(),
+      completed: item.status === 'COMPLETED'
+    };
+  }
+
+  private toApi(
+    task: { title: string; description: string; date: string; priority: string },
+    completed: boolean
+  ) {
+    return {
+      title: task.title,
+      description: task.description,
+      deadline: task.date || null,
+      priority: task.priority.toUpperCase(),
+      status: completed ? 'COMPLETED' : 'PENDING'
+    };
   }
 
   addTask(): void {
@@ -40,35 +77,44 @@ export class Tasks {
       return;
     }
 
+    const form = {
+      title: this.taskTitle.trim(),
+      description: this.taskDescription,
+      date: this.taskDate,
+      priority: this.taskPriority
+    };
+
     if (this.editingId !== null) {
-      const task = this.tasks.find(
-        item => item.id === this.editingId
-      );
+      const id = this.editingId;
+      const existing = this.tasks.find(item => item.id === id);
 
-      if (task) {
-        task.title = this.taskTitle;
-        task.description = this.taskDescription;
-        task.date = this.taskDate;
-        task.priority = this.taskPriority;
-      }
+      this.api
+        .put<any>(`tasks/${id}`, this.toApi(form, existing?.completed ?? false))
+        .subscribe({
+          next: updated => {
+            const index = this.tasks.findIndex(item => item.id === id);
 
-      this.editingId = null;
+            if (index !== -1) {
+              this.tasks[index] = this.fromApi(updated);
+            }
+
+            this.resetForm();
+          },
+          error: () => alert('Could not update the task.')
+        });
+
     } else {
-      this.tasks.unshift({
-        id: Date.now(),
-        title: this.taskTitle,
-        description: this.taskDescription,
-        date: this.taskDate,
-        priority: this.taskPriority,
-        completed: false
+      this.api.post<any>('tasks', this.toApi(form, false)).subscribe({
+        next: created => {
+          this.tasks.unshift(this.fromApi(created));
+          this.resetForm();
+        },
+        error: () => alert('Could not save the task.')
       });
     }
-
-    this.saveTasks();
-    this.resetForm();
   }
 
-  editTask(task: any): void {
+  editTask(task: TaskView): void {
     this.editingId = task.id;
     this.taskTitle = task.title;
     this.taskDescription = task.description;
@@ -77,24 +123,33 @@ export class Tasks {
   }
 
   deleteTask(id: number): void {
-    if (confirm('Are you sure you want to delete this task?')) {
-      this.tasks = this.tasks.filter(
-        item => item.id !== id
-      );
-
-      this.saveTasks();
+    if (!confirm('Are you sure you want to delete this task?')) {
+      return;
     }
+
+    this.api.delete(`tasks/${id}`).subscribe({
+      next: () => {
+        this.tasks = this.tasks.filter(item => item.id !== id);
+      },
+      error: () => alert('Could not delete the task.')
+    });
   }
 
   toggleTask(id: number): void {
-    const task = this.tasks.find(
-      item => item.id === id
-    );
+    const task = this.tasks.find(item => item.id === id);
 
-    if (task) {
-      task.completed = !task.completed;
-      this.saveTasks();
+    if (!task) {
+      return;
     }
+
+    const completed = !task.completed;
+
+    this.api.put(`tasks/${id}`, this.toApi(task, completed)).subscribe({
+      next: () => {
+        task.completed = completed;
+      },
+      error: () => alert('Could not update the task.')
+    });
   }
 
   resetForm(): void {

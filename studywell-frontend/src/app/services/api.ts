@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -10,20 +11,20 @@ export class Api {
 
   constructor(private http: HttpClient) {}
 
-  get(endpoint: string) {
-    return this.http.get(`${this.baseUrl}/${endpoint}`);
+  get<T = any>(endpoint: string): Observable<T> {
+    return this.http.get<T>(`${this.baseUrl}/${endpoint}`);
   }
 
-  post(endpoint: string, data: any) {
-    return this.http.post(`${this.baseUrl}/${endpoint}`, data);
+  post<T = any>(endpoint: string, data: any): Observable<T> {
+    return this.http.post<T>(`${this.baseUrl}/${endpoint}`, data);
   }
 
-  put(endpoint: string, data: any) {
-    return this.http.put(`${this.baseUrl}/${endpoint}`, data);
+  put<T = any>(endpoint: string, data: any): Observable<T> {
+    return this.http.put<T>(`${this.baseUrl}/${endpoint}`, data);
   }
 
-  delete(endpoint: string) {
-    return this.http.delete(`${this.baseUrl}/${endpoint}`);
+  delete<T = any>(endpoint: string): Observable<T> {
+    return this.http.delete<T>(`${this.baseUrl}/${endpoint}`);
   }
 
 }

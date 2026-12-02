@@ -10,6 +10,8 @@ import {
   withInterceptors
 } from '@angular/common/http';
 
+import { authInterceptor } from './interceptors/auth-interceptor';
+
 import { routes } from './app.routes';
 import { errorInterceptor } from './interceptors/error-interceptor';
 
@@ -19,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([errorInterceptor])
+      withInterceptors([authInterceptor, errorInterceptor])
     )
   ]
 };

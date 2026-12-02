@@ -64,6 +64,18 @@
 
       <form (ngSubmit)="login()">
 
+        @if (isRegisterMode) {
+          <div class="form-group">
+          <label>Full Name</label>
+          <input
+            type="text"
+            name="fullName"
+            [(ngModel)]="fullName"
+            placeholder="Your name"
+            required>
+          </div>
+        }
+
         <div class="form-group">
           <label>Email Address</label>
           <input
@@ -92,11 +104,22 @@
               {{ showPassword ? 'Hide' : 'Show' }}
             </button>
           </div>
+
+          @if (errorMessage) {
+            <p class="error-text">{{ errorMessage }}</p>
+        }
         </div>
 
-        <button type="submit" class="login-button">
-          Login to StudyWell <span>→</span>
+        <button type="submit" class="login-button" [disabled]="loading">
+          {{ isRegisterMode ? 'Create Account' : 'Login to StudyWell' }} <span>→</span>
         </button>
+
+        <p class="mode-switch">
+          {{ isRegisterMode ? 'Already have an account?' : 'New here?' }}
+          <a href="#" (click)="toggleMode(); $event.preventDefault()">
+            {{ isRegisterMode ? 'Login' : 'Create an account' }}
+          </a>
+        </p>
 
       </form>
 
