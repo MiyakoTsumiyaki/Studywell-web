@@ -1,0 +1,120 @@
+
+<div class="login-page">
+
+  <div class="login-container">
+
+    <section class="welcome-panel">
+      <div class="brand">
+        <div class="brand-icon">📖</div>
+        <h1>Study<span>Well</span></h1>
+        <p>LEARN • PLAN • THRIVE</p>
+      </div>
+
+      <div class="welcome-content">
+        <span class="welcome-label">YOUR PERSONAL STUDY COMPANION</span>
+
+        <h2>Make Your Study Time <span>Count!</span></h2>
+
+        <p>
+          Organize your tasks, manage your time,
+          and take care of your wellbeing.
+          Everything you need to study better starts here.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span>✓</span>
+            <div>
+              <strong>Stay Organized</strong>
+              <small>Manage your daily tasks and schedules</small>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <span>◷</span>
+            <div>
+              <strong>Stay Focused</strong>
+              <small>Build better study habits with focus sessions</small>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <span>♡</span>
+            <div>
+              <strong>Take Care of Yourself</strong>
+              <small>Balance productivity and wellbeing</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-footer">
+        Small steps every day lead to big achievements. ❤️
+      </div>
+    </section>
+
+    <section class="form-panel">
+
+      <div class="form-heading">
+        <span class="form-icon">👋</span>
+        <p class="form-label">WELCOME BACK</p>
+        <h2>Login to Your Account</h2>
+        <p>Enter your details to continue your journey.</p>
+      </div>
+
+      <form (ngSubmit)="login()">
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="example@email.com"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+
+          <div class="password-box">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Enter your password"
+              required>
+
+            <button
+              type="button"
+              class="show-password"
+              (click)="togglePassword()">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-button">
+          Login to StudyWell <span>→</span>
+        </button>
+
+      </form>
+
+      <div class="form-divider">
+        <span>STUDY SMARTER, LIVE BETTER</span>
+      </div>
+
+      <div class="login-note">
+        <span>🔒</span>
+        <p>Your study journey starts with one step.</p>
+      </div>
+
+      <div class="form-footer">
+        StudyWell © 2026. All rights reserved.
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

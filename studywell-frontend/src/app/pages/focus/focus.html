@@ -1,0 +1,222 @@
+
+<div class="focus-page">
+
+  <header class="page-header">
+    <div>
+      <h1>Focus Timer ⏱️</h1>
+      <p>Stay focused, take breaks, and achieve your goals!</p>
+    </div>
+    <span class="date-label">Monday, November 16, 2026</span>
+  </header>
+
+  <section class="focus-container">
+
+    <div class="timer-card">
+      <h2>Time to Focus!</h2>
+      <p>Small steps lead to big achievements.</p>
+
+      <div
+        class="timer-circle"
+        [style.background]="'conic-gradient(from -90deg, #b90e22 ' + timerProgress + '%, #f2dce4 0)'">
+
+        <div class="timer-content">
+          <span class="timer-icon">🍅</span>
+          <h1>{{ formattedTime }}</h1>
+          <p>{{ selectedMode === 'Focus' ? 'FOCUS TIME' : selectedMode.toUpperCase() }}</p>
+        </div>
+
+      </div>
+
+      <div class="timer-modes">
+        <button
+          class="mode-button"
+          [class.active]="selectedMode === 'Focus'"
+          (click)="setMode('Focus')">
+          Focus
+        </button>
+
+        <button
+          class="mode-button"
+          [class.active]="selectedMode === 'Short Break'"
+          (click)="setMode('Short Break')">
+          Short Break
+        </button>
+
+        <button
+          class="mode-button"
+          [class.active]="selectedMode === 'Long Break'"
+          (click)="setMode('Long Break')">
+          Long Break
+        </button>
+      </div>
+
+      <div class="duration-settings">
+
+        <div class="duration-group">
+          <h3>Focus Duration</h3>
+
+          <div class="time-inputs">
+            <label>
+              <input
+                type="number"
+                min="0"
+                max="180"
+                [value]="focusMinutes"
+                (change)="updateDuration('Focus', 'minutes', $any($event.target).value)">
+              <span>Minutes</span>
+            </label>
+
+            <b>:</b>
+
+            <label>
+              <input
+                type="number"
+                min="0"
+                max="59"
+                [value]="focusSeconds"
+                (change)="updateDuration('Focus', 'seconds', $any($event.target).value)">
+              <span>Seconds</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="duration-group">
+          <h3>Short Break Duration</h3>
+
+          <div class="time-inputs">
+            <label>
+              <input
+                type="number"
+                min="0"
+                max="180"
+                [value]="shortBreakMinutes"
+                (change)="updateDuration('Short Break', 'minutes', $any($event.target).value)">
+              <span>Minutes</span>
+            </label>
+
+            <b>:</b>
+
+            <label>
+              <input
+                type="number"
+                min="0"
+                max="59"
+                [value]="shortBreakSeconds"
+                (change)="updateDuration('Short Break', 'seconds', $any($event.target).value)">
+              <span>Seconds</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="duration-group">
+          <h3>Long Break Duration</h3>
+
+          <div class="time-inputs">
+            <label>
+              <input
+                type="number"
+                min="0"
+                max="180"
+                [value]="longBreakMinutes"
+                (change)="updateDuration('Long Break', 'minutes', $any($event.target).value)">
+              <span>Minutes</span>
+            </label>
+
+            <b>:</b>
+
+            <label>
+              <input
+                type="number"
+                min="0"
+                max="59"
+                [value]="longBreakSeconds"
+                (change)="updateDuration('Long Break', 'seconds', $any($event.target).value)">
+              <span>Seconds</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="timer-controls">
+        <button class="start-button" (click)="startPause()">
+          {{ isRunning ? '⏸ Pause' : '▶ Start' }}
+        </button>
+
+        <button class="reset-button" (click)="resetTimer()">
+          ↻ Reset
+        </button>
+      </div>
+
+    </div>
+
+    <div class="focus-side">
+
+      <div class="session-card">
+        <h2>Today's Focus</h2>
+        <p>Your productivity summary</p>
+
+        <div class="session-info">
+          <span>🎯</span>
+          <div>
+            <h3>{{ sessionCount }} Sessions</h3>
+            <p>Focus sessions completed</p>
+          </div>
+        </div>
+
+        <div class="session-info">
+          <span>⏰</span>
+          <div>
+            <h3>{{ formattedTotalFocus }}</h3>
+            <p>Total focus time</p>
+          </div>
+        </div>
+
+        <div class="session-info">
+          <span>🔥</span>
+          <div>
+            <h3>{{ focusStreak }} Days</h3>
+            <p>Current focus streak</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="focus-tip">
+        <span>💡</span>
+        <div>
+          <h3>Focus Tip</h3>
+          <p>Put your phone away, remove distractions, and focus on one task at a time.</p>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="focus-bottom">
+    <h2>How Pomodoro Works 🍅</h2>
+
+    <div class="pomodoro-steps">
+
+      <div>
+        <span>📚</span>
+        <h3>1. Focus</h3>
+        <p>Work on your task for your chosen duration.</p>
+      </div>
+
+      <div>
+        <span>☕</span>
+        <h3>2. Take a Break</h3>
+        <p>Relax after focusing.</p>
+      </div>
+
+      <div>
+        <span>🔄</span>
+        <h3>3. Repeat</h3>
+        <p>Repeat the cycle and stay productive.</p>
+      </div>
+
+    </div>
+  </section>
+
+</div>

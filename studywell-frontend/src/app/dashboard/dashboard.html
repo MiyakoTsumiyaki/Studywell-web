@@ -1,0 +1,246 @@
+
+<div class="dashboard-content">
+
+  <header class="topbar">
+    <div class="greeting">
+      <span class="wave">👋</span>
+      <div>
+        <h2>Hello, Student!</h2>
+        <p>Let's make today more productive and happier</p>
+      </div>
+    </div>
+
+    <div class="user-area">
+      <span class="notification">♧</span>
+      <div class="avatar">👩🏻</div>
+    </div>
+  </header>
+
+  <section class="top-section">
+
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Study Smart,<br><span>Live Well!</span></h1>
+        <p>
+          Atur jadwal, jaga kesehatan mental,<br>
+          dan capai tujuanmu bersama StudyWell!
+        </p>
+        <button type="button">Mulai Sekarang →</button>
+      </div>
+
+      <div class="hero-art">
+        <img src="images/cat-main.png" alt="StudyWell Cat" class="hero-cat">
+      </div>
+    </div>
+
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <div class="summary-icon red">☑</div>
+        <div class="summary-text">
+          <p>Tasks Today</p>
+          <h2>3 / 6</h2>
+        </div>
+        <div class="mini-bar red-bar"><span></span></div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon yellow">◷</div>
+        <div class="summary-text">
+          <p>Focus Time</p>
+          <h2>45 min</h2>
+        </div>
+        <div class="mini-bar yellow-bar"><span></span></div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon yellow">☻</div>
+        <div class="summary-text">
+          <p>Mood Today</p>
+          <h2>Happy 😊</h2>
+        </div>
+        <div class="mini-bar yellow-bar"><span></span></div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon purple">☾</div>
+        <div class="summary-text">
+          <p>Sleep</p>
+          <h2>7h 30m</h2>
+        </div>
+        <div class="mini-bar purple-bar"><span></span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="middle-section">
+
+    <div class="panel schedule-panel">
+      <div class="panel-heading">
+        <h3>
+          <img src="images/schdule.png" alt="Schedule" class="schedule-icon">
+          My Schedule
+        </h3>
+        <a routerLink="/schedule">See All →</a>
+      </div>
+
+      <div class="schedule-date">‹ &nbsp; Mon, Nov 10 &nbsp; ›</div>
+
+      <div class="schedule-list">
+        <div class="schedule-row">
+          <span class="time">08.00</span>
+          <i class="dot red-dot"></i>
+          <div class="task pink-task">Kuliah: Basis Data Lanjut</div>
+        </div>
+
+        <div class="schedule-row">
+          <span class="time">10.30</span>
+          <i class="dot yellow-dot"></i>
+          <div class="task yellow-task">Tugas UI/UX Design</div>
+        </div>
+
+        <div class="schedule-row">
+          <span class="time">14.00</span>
+          <i class="dot red-dot"></i>
+          <div class="task pink-task">Belajar Web Development</div>
+        </div>
+
+        <div class="schedule-row">
+          <span class="time">19.00</span>
+          <i class="dot yellow-dot"></i>
+          <div class="task yellow-task">Olahraga Ringan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel focus-panel">
+      <div class="panel-heading">
+        <h3>
+          <img src="images/timer.png" alt="Focus Timer" class="focus-icon">
+          Focus Timer
+        </h3>
+        <a routerLink="/focus">See All →</a>
+      </div>
+
+      <div class="timer-circle">
+        <div>
+          <strong>25:00</strong>
+          <span>Focus Time</span>
+        </div>
+      </div>
+
+      <div class="timer-buttons">
+        <button class="play-button" type="button">▶</button>
+        <button class="reset-button" type="button">↻</button>
+      </div>
+    </div>
+
+    <div class="panel mood-panel">
+      <div class="panel-heading">
+        <h3>
+          <img src="images/mood.png" alt="Mood Tracker" class="mood-icon">
+          Mood Tracker
+        </h3>
+        <a routerLink="/mood">See All →</a>
+      </div>
+
+      <p class="mood-question">How was your day?</p>
+
+      <div class="mood-list">
+        <div class="mood-choice selected">
+          <span>😃</span>
+          <small>Great</small>
+        </div>
+
+        <div class="mood-choice">
+          <span>🙂</span>
+          <small>Good</small>
+        </div>
+
+        <div class="mood-choice">
+          <span>😐</span>
+          <small>Okay</small>
+        </div>
+
+        <div class="mood-choice">
+          <span>🙁</span>
+          <small>Bad</small>
+        </div>
+
+        <div class="mood-choice">
+          <span>😣</span>
+          <small>Terrible</small>
+        </div>
+      </div>
+
+      <div class="note-form">
+        <input type="text" placeholder="Add a note...">
+        <button type="button">Save</button>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="bottom-section">
+
+    <div class="panel progress-panel">
+      <div class="panel-heading">
+        <h3>
+          <img src="images/progress.png" alt="Your Progress" class="progress-icon">
+          Your Progress
+        </h3>
+        <a routerLink="/progress">See All →</a>
+      </div>
+
+      <div class="progress-list">
+
+        <div class="progress-item">
+          <div class="progress-ring ring-red">
+            <strong>80%</strong>
+          </div>
+          <span>Tasks</span>
+        </div>
+
+        <div class="progress-item">
+          <div class="progress-ring ring-yellow">
+            <strong>75%</strong>
+          </div>
+          <span>Focus Goal</span>
+        </div>
+
+        <div class="progress-item">
+          <div class="progress-ring ring-pink">
+            <strong>70%</strong>
+          </div>
+          <span>Mental Wellness</span>
+        </div>
+
+        <div class="progress-item">
+          <div class="progress-ring ring-red">
+            <strong>90%</strong>
+          </div>
+          <span>Study</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="wellbeing-banner">
+      <div class="wellbeing-content">
+        <h3>💡 Wellbeing Tip</h3>
+        <p>
+          Jangan lupa istirahat! Otak juga butuh<br>
+          waktu untuk pulih agar kamu tetap fokus<br>
+          dan produktif.
+        </p>
+      </div>
+
+      <div class="sleeping-cat">
+        <img src="images/cat-sleep.png" alt="StudyWell Cat sedang tidur">
+      </div>
+    </div>
+
+  </section>
+
+</div>

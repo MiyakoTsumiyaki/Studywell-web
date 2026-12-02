@@ -1,0 +1,185 @@
+:host {
+  display: block;
+  min-height: 100%;
+  background: #fff8fa;
+}
+
+.settings-page {
+  padding: 35px;
+  color: #29202a;
+}
+
+.page-header {
+  margin-bottom: 25px;
+}
+
+.page-header h1 {
+  font-size: 26px;
+  margin: 0 0 8px;
+}
+
+.page-header p,
+.settings-section > p {
+  color: #8b7881;
+  font-size: 13px;
+  margin: 0;
+}
+
+.settings-section {
+  background: white;
+  border: 1px solid #f2dce4;
+  border-radius: 15px;
+  padding: 23px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 10px rgba(120, 30, 60, 0.04);
+}
+
+.settings-section h2 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+
+.profile-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.profile-avatar {
+  width: 55px;
+  height: 55px;
+  background: #ffe6ed;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-info h3,
+.setting-row h3 {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+.profile-info span,
+.setting-row span {
+  font-size: 11px;
+  color: #8b7881;
+}
+
+.edit-button {
+  background: #fff0f4;
+  color: #b90e2b;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.form-group label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form-group input {
+  padding: 12px;
+  border: 1px solid #ecd9e0;
+  border-radius: 8px;
+  outline: none;
+  font-size: 12px;
+}
+
+.form-group input:focus {
+  border-color: #b90e2b;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 0;
+  border-bottom: 1px solid #f5e8ed;
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+.setting-row select {
+  padding: 9px 12px;
+  border: 1px solid #ecd9e0;
+  border-radius: 8px;
+  background: white;
+  color: #51414a;
+  font-size: 12px;
+  outline: none;
+}
+
+.setting-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #b90e2b;
+  cursor: pointer;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.save-button,
+.cancel-button {
+  padding: 11px 22px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.save-button {
+  background: #b90e2b;
+  color: white;
+}
+
+.cancel-button {
+  background: #f5e8ed;
+  color: #735c66;
+}
+
+@media (max-width: 600px) {
+  .settings-page {
+    padding: 20px;
+  }
+
+  .settings-section {
+    padding: 17px;
+  }
+
+  .profile-content {
+    flex-wrap: wrap;
+  }
+
+  .setting-row {
+    align-items: flex-start;
+  }
+
+  .setting-row select {
+    max-width: 125px;
+  }
+}

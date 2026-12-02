@@ -1,0 +1,173 @@
+
+<div class="progress-page">
+
+  <div class="page-header">
+    <div>
+      <h1>My Progress 📊</h1>
+      <p>Track your learning journey and celebrate your achievements.</p>
+    </div>
+    <span>{{ todayDate }}</span>
+  </div>
+
+  <div class="progress-summary">
+
+    <div class="summary-card">
+      <div class="summary-icon">⏱️</div>
+      <p>Total Study Time</p>
+      <h2>{{ totalFocusHours }}</h2>
+      <span>Based on Focus Timer</span>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">✅</div>
+      <p>Tasks Completed</p>
+      <h2>{{ completedTasks }}</h2>
+      <span>Great work!</span>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">🎯</div>
+      <p>Focus Sessions</p>
+      <h2>{{ totalSessions }}</h2>
+      <span>Keep it up!</span>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">🔥</div>
+      <p>Current Streak</p>
+      <h2>{{ focusStreak }} <small>days</small></h2>
+      <span>You're consistent!</span>
+    </div>
+
+  </div>
+
+  <div class="progress-content">
+
+    <div class="activity-card">
+      <h2>Task Overview 📈</h2>
+      <p>Your current task completion progress.</p>
+
+      <div class="task-overview">
+        <div class="overview-item">
+          <span>Total Tasks</span>
+          <strong>{{ totalTasks }}</strong>
+        </div>
+
+        <div class="overview-item">
+          <span>Completed</span>
+          <strong>{{ completedTasks }}</strong>
+        </div>
+
+        <div class="overview-item">
+          <span>Pending</span>
+          <strong>{{ pendingTasks }}</strong>
+        </div>
+      </div>
+
+      <div class="task-progress-info">
+        <div class="goal-info">
+          <span>Task Completion</span>
+          <strong>{{ completionPercentage }}%</strong>
+        </div>
+
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="completionPercentage">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="goals-card">
+      <h2>My Goals 🎯</h2>
+      <p>Keep working towards your goals!</p>
+
+      <div class="goal-item">
+        <div class="goal-info">
+          <span>Tasks Completion</span>
+          <strong>{{ completionPercentage }}%</strong>
+        </div>
+
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="completionPercentage">
+          </div>
+        </div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-info">
+          <span>Focus Sessions</span>
+          <strong>{{ totalSessions >= 10 ? 100 : totalSessions * 10 }}%</strong>
+        </div>
+
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="totalSessions >= 10 ? 100 : totalSessions * 10">
+          </div>
+        </div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-info">
+          <span>Study Streak</span>
+          <strong>{{ focusStreak >= 5 ? 100 : focusStreak * 20 }}%</strong>
+        </div>
+
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="focusStreak >= 5 ? 100 : focusStreak * 20">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="achievements-card">
+    <h2>My Achievements 🏆</h2>
+    <p>Celebrate every small achievement!</p>
+
+    <div class="achievement-list">
+
+      <div class="achievement-item"
+        [class.unlocked]="completedTasks >= 1">
+        <div class="achievement-icon">🌱</div>
+        <h3>First Step</h3>
+        <p>Complete your first task</p>
+        <span>{{ completedTasks >= 1 ? '✓ Unlocked' : '🔒 Locked' }}</span>
+      </div>
+
+      <div class="achievement-item"
+        [class.unlocked]="focusStreak >= 5">
+        <div class="achievement-icon">🔥</div>
+        <h3>Consistency</h3>
+        <p>Study for 5 days in a row</p>
+        <span>{{ focusStreak >= 5 ? '✓ Unlocked' : '🔒 Locked' }}</span>
+      </div>
+
+      <div class="achievement-item"
+        [class.unlocked]="totalSessions >= 10">
+        <div class="achievement-icon">⭐</div>
+        <h3>Focus Master</h3>
+        <p>Complete 10 focus sessions</p>
+        <span>{{ totalSessions >= 10 ? '✓ Unlocked' : '🔒 Locked' }}</span>
+      </div>
+
+      <div class="achievement-item"
+        [class.unlocked]="completedTasks >= 30">
+        <div class="achievement-icon">🏅</div>
+        <h3>Task Hero</h3>
+        <p>Complete 30 tasks</p>
+        <span>{{ completedTasks >= 30 ? '✓ Unlocked' : '🔒 Locked' }}</span>
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,73 @@
+
+@if (router.url === '/login') {
+
+  <main class="login-content">
+    <router-outlet></router-outlet>
+  </main>
+
+} @else {
+
+  <div class="app-layout">
+
+    <aside class="sidebar">
+      <div class="brand">
+      <div class="brand-book">
+  <img src="images/studywell.png" alt="StudyWell Logo">
+</div>
+        <h1>Study<span>Well</span></h1>
+        <p>Learn • Plan • Thrive</p>
+      </div>
+
+      <nav class="navigation">
+
+        <a routerLink="/dashboard" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+          <span>⌂</span> Dashboard
+        </a>
+
+        <a routerLink="/tasks" routerLinkActive="active" class="nav-item">
+          <span>☑</span> My Tasks
+        </a>
+
+        <a routerLink="/schedule" routerLinkActive="active" class="nav-item">
+          <span>📅</span> My Schedule
+        </a>
+
+        <a routerLink="/focus" routerLinkActive="active" class="nav-item">
+          <span>▷</span> Focus Timer
+        </a>
+
+        <a routerLink="/mood" routerLinkActive="active" class="nav-item">
+          <span>☺</span> Mood Tracker
+        </a>
+
+        <a routerLink="/wellbeing" routerLinkActive="active" class="nav-item">
+          <span>♡</span> Wellbeing
+        </a>
+
+        <a routerLink="/progress" routerLinkActive="active" class="nav-item">
+          <span>▥</span> Progress
+        </a>
+
+        <a routerLink="/settings" routerLinkActive="active" class="nav-item">
+          <span>⚙</span> Settings
+        </a>
+
+      </nav>
+
+      <div class="sidebar-card">
+        <strong>You're doing<br>great today! ❤️</strong>
+        <div class="sidebar-cat">
+  <img src="images/cat-sleep.png" alt="StudyWell Cat">
+</div>
+      </div>
+
+    </aside>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+}

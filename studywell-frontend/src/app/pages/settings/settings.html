@@ -1,0 +1,136 @@
+
+<div class="settings-page">
+
+  <div class="page-header">
+    <h1>Settings ⚙️</h1>
+    <p>Manage your account and customize your StudyWell experience.</p>
+  </div>
+
+  <div class="settings-section">
+    <h2>👤 Profile Settings</h2>
+    <p>Manage your personal information.</p>
+
+    <div class="profile-content">
+      <div class="profile-avatar">👩🏻</div>
+      <div class="profile-info">
+        <h3>{{ userName || 'Your Profile' }}</h3>
+        <span>Student Account</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input
+        type="text"
+        [(ngModel)]="userName"
+        placeholder="Enter your name">
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input
+        type="email"
+        [(ngModel)]="email"
+        placeholder="Enter your email">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h2>🎨 Appearance</h2>
+    <p>Customize how StudyWell looks.</p>
+
+    <div class="setting-row">
+      <div>
+        <h3>Theme</h3>
+        <span>Choose your preferred appearance.</span>
+      </div>
+      <select [(ngModel)]="theme">
+        <option>Light Mode</option>
+        <option>Dark Mode</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h2>🔔 Notifications</h2>
+    <p>Choose which notifications you want to receive.</p>
+
+    <div class="setting-row">
+      <div>
+        <h3>Task Reminders</h3>
+        <span>Get reminded about upcoming tasks.</span>
+      </div>
+      <input type="checkbox" [(ngModel)]="taskReminders">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h3>Study Reminders</h3>
+        <span>Receive reminders for your study schedule.</span>
+      </div>
+      <input type="checkbox" [(ngModel)]="studyReminders">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h3>Daily Motivation</h3>
+        <span>Get daily motivational messages.</span>
+      </div>
+      <input type="checkbox" [(ngModel)]="dailyMotivation">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h2>📚 Study Preferences</h2>
+    <p>Set your personal study goals.</p>
+
+    <div class="setting-row">
+      <div>
+        <h3>Daily Study Goal</h3>
+        <span>Target study time per day.</span>
+      </div>
+      <select [(ngModel)]="dailyStudyGoal">
+        <option>1 Hour</option>
+        <option>2 Hours</option>
+        <option>3 Hours</option>
+        <option>4 Hours</option>
+      </select>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h3>Focus Duration</h3>
+        <span>Length of each focus session.</span>
+      </div>
+      <select [(ngModel)]="focusDuration">
+        <option>15 Minutes</option>
+        <option>25 Minutes</option>
+        <option>30 Minutes</option>
+        <option>45 Minutes</option>
+      </select>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h3>Break Duration</h3>
+        <span>Rest time between focus sessions.</span>
+      </div>
+      <select [(ngModel)]="breakDuration">
+        <option>5 Minutes</option>
+        <option>10 Minutes</option>
+        <option>15 Minutes</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="settings-actions">
+    <button class="save-button" (click)="saveSettings()">
+      Save Changes
+    </button>
+
+    <button class="cancel-button" (click)="cancelChanges()">
+      Cancel
+    </button>
+  </div>
+
+</div>

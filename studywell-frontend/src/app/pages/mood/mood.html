@@ -1,0 +1,157 @@
+<div class="mood-page">
+
+  <header class="page-header">
+    <div>
+      <h1>Mood Tracker ☺</h1>
+      <p>Let your expression tell us how you feel today.</p>
+    </div>
+    <span class="date-label">{{ dateLabel }}</span>
+  </header>
+
+  <section class="camera-section">
+
+    <div class="camera-heading">
+      <div>
+        <h2>Facial Mood Detection 📷</h2>
+        <p>Show your face to the camera and check your mood.</p>
+      </div>
+
+      <span class="camera-status">
+        {{ cameraActive ? '● Camera Active' : '● Camera Off' }}
+      </span>
+    </div>
+
+    <div class="camera-preview">
+
+      <video
+        #cameraVideo
+        autoplay
+        playsinline
+        muted
+        [class.camera-visible]="cameraActive"
+      ></video>
+
+      @if (!cameraActive) {
+        <div class="camera-placeholder">
+          <span>📷</span>
+          <h3>Camera Preview</h3>
+          <p>Click Open Camera to start facial mood detection.</p>
+        </div>
+      }
+
+    </div>
+
+    @if (cameraError) {
+      <p class="camera-error">{{ cameraError }}</p>
+    }
+
+    <div class="camera-controls">
+
+      <button
+        type="button"
+        class="save-button"
+        (click)="startCamera()"
+        [disabled]="cameraActive"
+      >
+        📷 Open Camera
+      </button>
+
+      <button
+        type="button"
+        class="camera-stop-button"
+        (click)="stopCamera()"
+        [disabled]="!cameraActive"
+      >
+        Stop Camera
+      </button>
+
+    </div>
+
+  </section>
+
+  <section class="detection-result">
+
+    <div class="result-heading">
+      <span>✨</span>
+      <div>
+        <h2>Mood Detection Result</h2>
+        <p>Your detected mood will appear here.</p>
+      </div>
+    </div>
+
+    <div class="result-content">
+      <span class="result-emoji">😊</span>
+      <h3>Waiting for Detection</h3>
+      <p>
+        Your mood analysis result will be displayed here
+        when the detection feature is connected.
+      </p>
+    </div>
+
+  </section>
+
+  <section class="mood-bottom">
+
+    <div class="history-section">
+      <h2>Mood History</h2>
+      <p>Your recent mood records</p>
+
+      <div class="history-list">
+        @for (item of moodHistory; track $index) {
+          <div class="history-item">
+            <span>{{ getMoodEmoji(item.mood) }}</span>
+
+            <div>
+              <h3>{{ item.mood }}</h3>
+              <p>{{ item.date }}</p>
+            </div>
+          </div>
+        } @empty {
+          <p>No mood records yet.</p>
+        }
+      </div>
+    </div>
+
+    <div class="statistics-section">
+      <h2>Mood Statistics</h2>
+      <p>Your mood analysis summary</p>
+
+      @for (item of moods; track item.name) {
+        <div class="stat-item">
+
+          <div class="stat-label">
+            <span>{{ item.emoji }} {{ item.name }}</span>
+            <strong>{{ getMoodPercentage(item.name) }}%</strong>
+          </div>
+
+          <div class="stat-bar">
+            <div
+              class="stat-fill"
+              [style.width.%]="getMoodPercentage(item.name)"
+              [class.happy]="item.name === 'Happy'"
+              [class.calm]="item.name === 'Calm'"
+              [class.okay]="item.name === 'Okay'"
+              [class.sad]="item.name === 'Sad'"
+              [class.stressed]="item.name === 'Stressed'"
+            ></div>
+          </div>
+
+        </div>
+      }
+
+    </div>
+
+  </section>
+
+  <section class="wellbeing-tip">
+    <span>💗</span>
+    <div>
+      <h3>A Little Reminder</h3>
+      <p>
+        Every feeling is valid. Take your time, be kind to yourself,
+        and remember to rest when you need it.
+      </p>
+    </div>
+  </section>
+
+</div>
