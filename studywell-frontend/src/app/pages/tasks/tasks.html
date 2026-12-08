@@ -1,0 +1,168 @@
+
+<div class="tasks-page">
+
+  <header class="page-header">
+    <div>
+      <h1>My Tasks 📝</h1>
+      <p>Organize your tasks and get things done!</p>
+    </div>
+
+    <button class="add-button" (click)="resetForm()">
+      + Add New Task
+    </button>
+  </header>
+
+  <section class="task-summary">
+
+    <div class="summary-card">
+      <span>📋</span>
+      <p>Total Tasks</p>
+      <h2>{{ tasks.length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>✅</span>
+      <p>Completed</p>
+      <h2>{{ completedTasks }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>⏳</span>
+      <p>Pending</p>
+      <h2>{{ pendingTasks }}</h2>
+    </div>
+
+  </section>
+
+  <section class="task-form">
+
+    <h2>{{ editingId !== null ? 'Edit Task' : 'Add New Task' }}</h2>
+
+    <div class="form-group">
+      <label>Task Title</label>
+      <input
+        type="text"
+        [(ngModel)]="taskTitle"
+        placeholder="Enter task title..."
+      >
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea
+        [(ngModel)]="taskDescription"
+        placeholder="Enter task description..."
+      ></textarea>
+    </div>
+
+    <div class="form-row">
+
+      <div class="form-group">
+        <label>Due Date</label>
+        <input
+          type="date"
+          [(ngModel)]="taskDate"
+        >
+      </div>
+
+      <div class="form-group">
+        <label>Priority</label>
+        <select [(ngModel)]="taskPriority">
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button class="save-button" (click)="addTask()">
+        {{ editingId !== null ? 'Update Task' : 'Save Task' }}
+      </button>
+
+      <button class="cancel-button" (click)="resetForm()">
+        Cancel
+      </button>
+    </div>
+
+  </section>
+
+  <section class="task-content">
+
+    <div class="task-heading">
+      <h2>My Task List</h2>
+      <span>{{ tasks.length }} Tasks</span>
+    </div>
+
+    <div class="task-list">
+
+      @for (task of tasks; track task.id) {
+
+        <div class="task-item" [class.task-completed]="task.completed">
+
+          <button
+            class="task-check"
+            [class.checked]="task.completed"
+            (click)="toggleTask(task.id)"
+          >
+            {{ task.completed ? '✓' : '' }}
+          </button>
+
+          <div class="task-details">
+            <h3>{{ task.title }}</h3>
+
+            @if (task.description) {
+              <p>{{ task.description }}</p>
+            }
+
+            <p>
+              📅 {{ task.date || 'No due date' }}
+              •
+              <span [class]="'priority ' + task.priority.toLowerCase()">
+                {{ task.priority }}
+              </span>
+            </p>
+          </div>
+
+          <span
+            class="task-status"
+            [class.completed]="task.completed"
+            [class.pending]="!task.completed"
+          >
+            {{ task.completed ? 'Completed' : 'Pending' }}
+          </span>
+
+          <div class="task-actions">
+            <button
+              class="edit-button"
+              (click)="editTask(task)"
+            >
+              Edit
+            </button>
+
+            <button
+              class="delete-button"
+              (click)="deleteTask(task.id)"
+            >
+              Delete
+            </button>
+          </div>
+
+        </div>
+
+      } @empty {
+
+        <div class="empty-tasks">
+          <span>📝</span>
+          <h3>No tasks yet</h3>
+          <p>Click Add New Task to create your first task!</p>
+        </div>
+
+      }
+
+    </div>
+
+  </section>
+
+</div>

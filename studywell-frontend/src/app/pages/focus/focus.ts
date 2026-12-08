@@ -1,0 +1,62 @@
+import { Component, OnInit } from '@angular/core';
+import { FocusTimer, TimerMode } from '../../services/focus-timer';
+
+@Component({
+  selector: 'app-focus',
+  imports: [],
+  templateUrl: './focus.html',
+  styleUrl: './focus.css',
+})
+export class Focus implements OnInit {
+
+  todayLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  constructor(public timer: FocusTimer) {}
+
+  ngOnInit(): void {
+    this.timer.loadStats();
+  }
+
+  get selectedMode(): string { return this.timer.mode; }
+  get isRunning(): boolean { return this.timer.isRunning; }
+  get formattedTime(): string { return this.timer.formattedTime; }
+  get timerProgress(): number { return this.timer.progressPercent; }
+
+  get sessionCount(): number { return this.timer.sessionsToday; }
+  get formattedTotalFocus(): string { return this.timer.formattedMinutesToday; }
+  get focusStreak(): number { return this.timer.streak; }
+  get faceScanEnabled(): boolean { return this.timer.faceScanEnabled; }
+
+  get focusMinutes(): number { return this.timer.minutesOf('Focus'); }
+  get focusSeconds(): number { return this.timer.secondsOf('Focus'); }
+  get shortBreakMinutes(): number { return this.timer.minutesOf('Short Break'); }
+  get shortBreakSeconds(): number { return this.timer.secondsOf('Short Break'); }
+  get longBreakMinutes(): number { return this.timer.minutesOf('Long Break'); }
+  get longBreakSeconds(): number { return this.timer.secondsOf('Long Break'); }
+  get scanStatus(): string { return this.timer.scanStatus; }
+
+  setMode(mode: string): void {
+    this.timer.selectMode(mode as TimerMode);
+  }
+
+  startPause(): void {
+    this.timer.toggle();
+  }
+
+  resetTimer(): void {
+    this.timer.reset();
+  }
+
+  updateDuration(mode: string, type: string, value: string): void {
+    this.timer.setDuration(mode as TimerMode, type as 'minutes' | 'seconds', value);
+  }
+
+  toggleScan(enabled: boolean): void {
+    this.timer.setScan(enabled);
+  }
+}

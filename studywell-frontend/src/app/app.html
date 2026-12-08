@@ -1,0 +1,82 @@
+
+@if (router.url === '/login') {
+
+  <main class="login-content">
+    <router-outlet></router-outlet>
+  </main>
+
+} @else {
+
+  <div class="app-layout">
+
+    <aside class="sidebar">
+      <div class="brand">
+      <div class="brand-book">
+  <img src="images/studywell.png" alt="StudyWell Logo">
+</div>
+        <h1>Study<span>Well</span></h1>
+        <p>{{ 'brand.tagline' | t }}</p>
+      </div>
+
+      <nav class="navigation">
+
+        <a routerLink="/dashboard" routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+          <span>⌂</span> {{ 'nav.dashboard' | t }}
+        </a>
+
+        <a routerLink="/tasks" routerLinkActive="active" class="nav-item">
+          <span>☑</span> {{ 'nav.tasks' | t }}
+        </a>
+
+        <a routerLink="/schedule" routerLinkActive="active" class="nav-item">
+          <span>📅</span> {{ 'nav.schedule' | t }}
+        </a>
+
+        <a routerLink="/focus" routerLinkActive="active" class="nav-item">
+          <span>▷</span> {{ 'nav.focus' | t }}
+        </a>
+
+        <a routerLink="/mood" routerLinkActive="active" class="nav-item">
+          <span>☺</span> {{ 'nav.mood' | t }}
+        </a>
+
+        <a routerLink="/wellbeing" routerLinkActive="active" class="nav-item">
+          <span>♡</span> {{ 'nav.wellbeing' | t }}
+        </a>
+
+        <a routerLink="/progress" routerLinkActive="active" class="nav-item">
+          <span>▥</span> {{ 'nav.progress' | t }}
+        </a>
+
+        <a routerLink="/settings" routerLinkActive="active" class="nav-item">
+          <span>⚙</span> {{ 'nav.settings' | t }}
+        </a>
+
+      </nav>
+
+      <button type="button" class="nav-item logout-button" (click)="logout()">
+        <span>⎋</span> {{ 'nav.logout' | t }}
+      </button>
+
+      <div class="lang-switch">
+        <button type="button" [class.active]="i18n.lang === 'en'" (click)="i18n.setLang('en')">EN</button>
+        <button type="button" [class.active]="i18n.lang === 'id'" (click)="i18n.setLang('id')">ID</button>
+      </div>
+
+      <div class="sidebar-card">
+        <strong>{{ 'sidebar.card' | t }}</strong>
+        <div class="sidebar-cat">
+          <img src="images/cat-sleep.png" alt="StudyWell Cat">
+        </div>
+      </div>
+
+    </aside>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+}

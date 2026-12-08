@@ -1,0 +1,248 @@
+
+<div class="schedule-page">
+
+  <header class="page-header">
+    <div>
+      <h1>My Schedule 📅</h1>
+      <p>Plan your study time and stay organized!</p>
+    </div>
+
+    <button class="add-button" (click)="resetForm()">
+      + Add Schedule
+    </button>
+  </header>
+
+  <section class="schedule-summary">
+
+    <div class="summary-card">
+      <span>📚</span>
+      <p>Total Activities</p>
+      <h2>{{ totalSchedules }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>⏰</span>
+      <p>Upcoming</p>
+      <h2>{{ upcomingSchedules }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>📅</span>
+      <p>Today's Activities</p>
+      <h2>{{ todaySchedules.length }}</h2>
+    </div>
+
+  </section>
+
+  <section class="schedule-form">
+
+    <h2>{{ editingId !== null ? 'Edit Schedule' : 'Add New Schedule' }}</h2>
+
+    <div class="form-group">
+      <label>Activity Name</label>
+      <input
+        type="text"
+        [(ngModel)]="scheduleTitle"
+        placeholder="Enter activity name..."
+      >
+    </div>
+
+    <div class="form-group">
+      <label>Subject / Description</label>
+      <input
+        type="text"
+        [(ngModel)]="scheduleSubject"
+        placeholder="Enter subject or description..."
+      >
+    </div>
+
+    <div class="form-row">
+
+      <div class="form-group">
+        <label>Date</label>
+        <input
+          type="date"
+          [(ngModel)]="scheduleDate"
+        >
+      </div>
+
+      <div class="form-group">
+        <label>Time</label>
+        <input
+          type="time"
+          [(ngModel)]="scheduleTime"
+        >
+      </div>
+
+      <div class="form-group">
+        <label>Duration</label>
+        <select [(ngModel)]="scheduleDuration">
+          <option value="30">30 Minutes</option>
+          <option value="60">1 Hour</option>
+          <option value="90">1.5 Hours</option>
+          <option value="120">2 Hours</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button class="save-button" (click)="addSchedule()">
+        {{ editingId !== null ? 'Update Schedule' : 'Save Schedule' }}
+      </button>
+
+      <button class="cancel-button" (click)="resetForm()">
+        Cancel
+      </button>
+    </div>
+
+  </section>
+
+  <section class="calendar-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>My Study Calendar</h2>
+        <p>All your planned activities</p>
+      </div>
+
+      <span class="week-label">
+        {{ schedules.length }} Activities
+      </span>
+    </div>
+
+    <div class="calendar-grid">
+
+      @for (schedule of schedules; track schedule.id) {
+        <div class="day-card">
+
+          <span>{{ schedule.date }}</span>
+
+          <h3>{{ schedule.time }}</h3>
+
+          <p class="event">{{ schedule.title }}</p>
+
+          <p class="event second">
+            {{ schedule.subject || 'Study Activity' }}
+          </p>
+
+        </div>
+      } @empty {
+        <div class="empty-schedule">
+          <span>📅</span>
+          <p>No schedules yet. Add your first activity!</p>
+        </div>
+      }
+
+    </div>
+
+  </section>
+
+  <section class="today-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Today's Schedule</h2>
+        <p>Your activities for today</p>
+      </div>
+
+      <span class="today-date">
+        {{ todaySchedules.length }} Activities
+      </span>
+    </div>
+
+    <div class="schedule-list">
+
+      @for (schedule of todaySchedules; track schedule.id) {
+
+        <div class="schedule-item">
+
+          <div class="time">
+            {{ schedule.time }}
+          </div>
+
+          <div class="schedule-info">
+            <h3>{{ schedule.title }}</h3>
+
+            <p>{{ schedule.subject || 'Study Activity' }}</p>
+
+            <p>Duration: {{ schedule.duration }} minutes</p>
+          </div>
+
+          <div class="schedule-actions">
+            <button
+              class="edit-button"
+              (click)="editSchedule(schedule)"
+            >
+              Edit
+            </button>
+
+            <button
+              class="delete-button"
+              (click)="deleteSchedule(schedule.id)"
+            >
+              Delete
+            </button>
+          </div>
+
+        </div>
+
+      } @empty {
+        <div class="empty-schedule">
+          <span>☀️</span>
+          <p>You have no activities scheduled for today.</p>
+        </div>
+      }
+
+    </div>
+
+  </section>
+
+  <section class="all-schedules">
+
+    <h2>All Upcoming Activities</h2>
+
+    <div class="schedule-list">
+
+      @for (schedule of schedules; track schedule.id) {
+
+        <div class="schedule-item">
+
+          <div class="time">
+            {{ schedule.date }}
+            <br>
+            {{ schedule.time }}
+          </div>
+
+          <div class="schedule-info">
+            <h3>{{ schedule.title }}</h3>
+            <p>{{ schedule.subject || 'Study Activity' }}</p>
+          </div>
+
+          <div class="schedule-actions">
+            <button
+              class="edit-button"
+              (click)="editSchedule(schedule)"
+            >
+              Edit
+            </button>
+
+            <button
+              class="delete-button"
+              (click)="deleteSchedule(schedule.id)"
+            >
+              Delete
+            </button>
+          </div>
+
+        </div>
+
+      } @empty {
+        <p>No activities available.</p>
+      }
+
+    </div>
+
+  </section>
+
+</div>

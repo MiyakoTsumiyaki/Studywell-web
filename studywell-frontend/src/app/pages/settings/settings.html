@@ -1,0 +1,66 @@
+<div class="settings-page">
+
+  <div class="page-header">
+    <h1>Settings ⚙️</h1>
+    <p>Manage your account and your study goal.</p>
+  </div>
+
+  <div class="settings-section">
+    <h2>👤 Profile Settings</h2>
+    <p>Manage your personal information.</p>
+
+    <div class="profile-content">
+      <div class="profile-avatar">👩🏻</div>
+      <div class="profile-info">
+        <h3>{{ userName || 'Your Profile' }}</h3>
+        <span>Student Account</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input
+        type="text"
+        [(ngModel)]="userName"
+        placeholder="Enter your name">
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" [value]="email" readonly>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h2>📚 Study Preferences</h2>
+    <p>Set your personal study goal.</p>
+
+    <div class="setting-row">
+      <div>
+        <h3>Daily Study Goal</h3>
+        <span>Target focus time per day. It sets the Focus Goal ring on your dashboard.</span>
+      </div>
+      <select [(ngModel)]="dailyGoal">
+        <option value="60">1 Hour</option>
+        <option value="120">2 Hours</option>
+        <option value="180">3 Hours</option>
+        <option value="240">4 Hours</option>
+      </select>
+    </div>
+  </div>
+
+  @if (message) {
+    <p class="settings-message">{{ message }}</p>
+  }
+
+  <div class="settings-actions">
+    <button class="save-button" (click)="saveSettings()">
+      Save Changes
+    </button>
+
+    <button class="cancel-button" (click)="cancelChanges()">
+      Cancel
+    </button>
+  </div>
+
+</div>

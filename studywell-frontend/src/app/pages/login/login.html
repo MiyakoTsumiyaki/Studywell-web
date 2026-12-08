@@ -1,0 +1,139 @@
+<div class="login-page">
+
+  <div class="login-container">
+
+    <section class="welcome-panel">
+      <div class="brand">
+        <div class="brand-icon">📖</div>
+        <h1>Study<span>Well</span></h1>
+        <p>{{ 'brand.tagline' | t }}</p>
+      </div>
+
+      <div class="welcome-content">
+        <span class="welcome-label">{{ 'login.badge' | t }}</span>
+
+        <h2>{{ 'login.headingA' | t }} <span>{{ 'login.headingB' | t }}</span></h2>
+
+        <p>{{ 'login.intro' | t }}</p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span>✓</span>
+            <div>
+              <strong>{{ 'login.f1.title' | t }}</strong>
+              <small>{{ 'login.f1.text' | t }}</small>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <span>◷</span>
+            <div>
+              <strong>{{ 'login.f2.title' | t }}</strong>
+              <small>{{ 'login.f2.text' | t }}</small>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <span>♡</span>
+            <div>
+              <strong>{{ 'login.f3.title' | t }}</strong>
+              <small>{{ 'login.f3.text' | t }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-footer">{{ 'login.footer' | t }}</div>
+    </section>
+
+    <section class="form-panel">
+
+      <div class="login-lang">
+        <button type="button" [class.active]="i18n.lang === 'en'" (click)="i18n.setLang('en')">EN</button>
+        <button type="button" [class.active]="i18n.lang === 'id'" (click)="i18n.setLang('id')">ID</button>
+      </div>
+
+      <div class="form-heading">
+        <span class="form-icon">👋</span>
+        <p class="form-label">{{ (isRegisterMode ? 'login.joinLabel' : 'login.welcome') | t }}</p>
+        <h2>{{ (isRegisterMode ? 'login.joinTitle' : 'login.title') | t }}</h2>
+        <p>{{ (isRegisterMode ? 'login.joinSubtitle' : 'login.subtitle') | t }}</p>
+      </div>
+
+      <form (ngSubmit)="login()">
+
+        @if (isRegisterMode) {
+          <div class="form-group">
+            <label>{{ 'login.fullName' | t }}</label>
+            <input
+              type="text"
+              name="fullName"
+              [(ngModel)]="fullName"
+              [placeholder]="'login.fullNamePh' | t"
+              required>
+          </div>
+        }
+
+        <div class="form-group">
+          <label>{{ 'login.email' | t }}</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="example@email.com"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>{{ 'login.password' | t }}</label>
+
+          <div class="password-box">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              [placeholder]="'login.passwordPh' | t"
+              required>
+
+            <button
+              type="button"
+              class="show-password"
+              (click)="togglePassword()">
+              {{ (showPassword ? 'login.hide' : 'login.show') | t }}
+            </button>
+          </div>
+        </div>
+
+        @if (errorMessage) {
+          <p class="error-text">{{ errorMessage }}</p>
+        }
+
+        <button type="submit" class="login-button" [disabled]="loading">
+          {{ (isRegisterMode ? 'login.btnRegister' : 'login.btnLogin') | t }} <span>→</span>
+        </button>
+
+        <p class="mode-switch">
+          {{ (isRegisterMode ? 'login.haveAccount' : 'login.newHere') | t }}
+          <a href="#" (click)="toggleMode(); $event.preventDefault()">
+            {{ (isRegisterMode ? 'login.loginLink' : 'login.createLink') | t }}
+          </a>
+        </p>
+
+      </form>
+
+      <div class="form-divider">
+        <span>{{ 'login.divider' | t }}</span>
+      </div>
+
+      <div class="login-note">
+        <span>🔒</span>
+        <p>{{ 'login.note' | t }}</p>
+      </div>
+
+      <div class="form-footer">{{ 'login.copyright' | t }}</div>
+
+    </section>
+
+  </div>
+
+</div>

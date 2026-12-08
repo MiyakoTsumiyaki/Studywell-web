@@ -1,0 +1,118 @@
+
+<div class="wellbeing-page">
+
+  <header class="page-header">
+    <div>
+      <h1>Wellbeing Center 💗</h1>
+      <p>Take care of your mind and body while learning.</p>
+    </div>
+    <span class="date-label">{{ todayDate }}</span>
+  </header>
+
+  <section class="wellbeing-hero">
+    <div>
+      <span>🌷 Your Daily Reminder</span>
+      <h2>You deserve a break, too!</h2>
+      <p>Studying is important, but taking care of yourself matters just as much. Give yourself time to rest and recharge.</p>
+    </div>
+    <div class="hero-emoji">💗</div>
+  </section>
+
+  <section class="wellbeing-summary">
+    <div class="wellbeing-card">
+      <span>💧</span>
+      <p>Drink Water</p>
+      <h2>Stay Hydrated</h2>
+      <small>Remember to drink water regularly.</small>
+    </div>
+
+    <div class="wellbeing-card">
+      <span>😴</span>
+      <p>Sleep Well</p>
+      <h2>Get Enough Rest</h2>
+      <small>Give your body enough time to recover.</small>
+    </div>
+
+    <div class="wellbeing-card">
+      <span>🚶</span>
+      <p>Stay Active</p>
+      <h2>Move Your Body</h2>
+      <small>Take a short walk or stretch.</small>
+    </div>
+  </section>
+
+  <section class="self-care-section">
+    <div class="section-heading">
+      <div>
+        <h2>Self-Care Activities 🌸</h2>
+        <p>Small activities to make your day better.</p>
+      </div>
+      <button class="reset-button" (click)="resetActivities()">
+        Reset Activities
+      </button>
+    </div>
+
+    <div class="wellbeing-progress">
+      <div class="progress-info">
+        <span>Daily Progress</span>
+        <strong>{{ completedActivities }}/{{ activities.length }} Completed</strong>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="progressPercentage"></div>
+      </div>
+
+      <p>{{ progressPercentage }}% of your self-care activities completed</p>
+    </div>
+
+    <div class="self-care-grid">
+      @for (activity of activities; track activity.id) {
+        <div class="self-care-item" [class.completed]="activity.completed">
+          <span class="activity-emoji">{{ activity.emoji }}</span>
+          <h3>{{ activity.title }}</h3>
+          <p>{{ activity.description }}</p>
+
+          <button
+            class="activity-button"
+            [class.done]="activity.completed"
+            (click)="toggleActivity(activity.id)">
+            {{ activity.completed ? '✓ Completed' : 'Mark as Done' }}
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="healthy-habits">
+    <h2>Healthy Study Habits ✨</h2>
+
+    <div class="habit-item">
+      <span>✓</span>
+      <p>Take a short break after every study session.</p>
+    </div>
+
+    <div class="habit-item">
+      <span>✓</span>
+      <p>Keep your study space clean and comfortable.</p>
+    </div>
+
+    <div class="habit-item">
+      <span>✓</span>
+      <p>Set realistic goals for each day.</p>
+    </div>
+
+    <div class="habit-item">
+      <span>✓</span>
+      <p>Balance study time with enough rest.</p>
+    </div>
+  </section>
+
+  <section class="quote-card">
+    <span>💬</span>
+    <div>
+      <h3>A Little Motivation</h3>
+      <p>"You don't have to be perfect. You just have to keep going, one step at a time."</p>
+    </div>
+  </section>
+
+</div>
