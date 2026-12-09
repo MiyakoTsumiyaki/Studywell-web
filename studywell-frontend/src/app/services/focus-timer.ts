@@ -3,28 +3,31 @@ import { Api } from './api';
 import { FaceScan } from './face-scan';
 import { localDate, localDateTime } from '../utils/dates';
 
-export type TimerMode = 'Focus' | 'Short Break' | 'Long Break';
+export type Phase = 'focus' | 'break';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FocusTimer {
 
-  mode: TimerMode = 'Focus';
+  // the plan
+  sessionMinutes = 25;
+  breakMinutes = 5;
+  totalSessions = 1;
+
+  // where we are in the plan
+  phase: Phase = 'focus';
+  currentSession = 1;
   remainingSeconds = 25 * 60;
   isRunning = false;
+  notice = '';
+
   faceScanEnabled = false;
 
   // today's numbers, loaded from the backend
   sessionsToday = 0;
   minutesToday = 0;
   streak = 0;
-
-  private durations: Record<TimerMode, number> = {
-    'Focus': 25 * 60,
-    'Short Break': 5 * 60,
-    'Long Break': 15 * 60
-  };
 
   private endsAt = 0;
   private ticker: ReturnType<typeof setInterval> | null = null;
@@ -34,25 +37,33 @@ export class FocusTimer {
   private sessionStartedAt = '';
   private sessionPlannedSeconds = 0;
   private sessionToken = 0;
-  private sessionsStarted = 0;
 
   constructor(
     private api: Api,
     private faceScan: FaceScan
   ) {
     try {
-      const saved = localStorage.getItem('studywell-durations');
+      const saved = localStorage.getItem('studywell-plan');
 
       if (saved) {
-        this.durations = { ...this.durations, ...JSON.parse(saved) };
+        const plan = JSON.parse(saved);
+
+        this.sessionMinutes = this.clamp(plan.sessionMinutes, 1, 180, 25);
+        this.breakMinutes = this.clamp(plan.breakMinutes, 1, 60, 5);
+        this.totalSessions = this.clamp(plan.totalSessions, 1, 8, 1);
       }
     } catch { }
 
     this.faceScanEnabled = localStorage.getItem('studywell-scan-enabled') === 'true';
-    this.remainingSeconds = this.durations[this.mode];
+    this.remainingSeconds = this.sessionMinutes * 60;
   }
 
   // ---- what the screens show ----
+
+  // 'Focus' or 'Break' (the dashboard uses this)
+  get mode(): string {
+    return this.phase === 'focus' ? 'Focus' : 'Break';
+  }
 
   get formattedTime(): string {
     const minutes = Math.floor(this.remainingSeconds / 60);
@@ -61,8 +72,20 @@ export class FocusTimer {
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
   }
 
-    get scanStatus(): string {
-    return this.faceScan.lastStatus;
+  get progressPercent(): number {
+    const total = (this.phase === 'focus' ? this.sessionMinutes : this.breakMinutes) * 60;
+
+    return total <= 0 ? 0 : (this.remainingSeconds / total) * 100;
+  }
+
+  get sessionLabel(): string {
+    return `Session ${this.currentSession} of ${this.totalSessions}`;
+  }
+
+  get planSummary(): string {
+    return this.totalSessions === 1
+      ? `1 focus session of ${this.sessionMinutes} minutes.`
+      : `${this.totalSessions} sessions of ${this.sessionMinutes} minutes, with ${this.breakMinutes} minute breaks between them.`;
   }
 
   get formattedMinutesToday(): string {
@@ -71,49 +94,32 @@ export class FocusTimer {
     return `${hours}h ${this.minutesToday % 60}m`;
   }
 
-  get progressPercent(): number {
-    const total = this.durations[this.mode];
-
-    return total <= 0 ? 0 : (this.remainingSeconds / total) * 100;
-  }
-
-  minutesOf(mode: TimerMode): number {
-    return Math.floor(this.durations[mode] / 60);
-  }
-
-  secondsOf(mode: TimerMode): number {
-    return this.durations[mode] % 60;
+  get scanStatus(): string {
+    return this.faceScan.lastStatus;
   }
 
   // ---- what the buttons do ----
 
-  setDuration(mode: TimerMode, part: 'minutes' | 'seconds', value: string): void {
-    const number = Math.max(0, Math.min(180, Number(value) || 0));
+  setPlan(part: 'sessionMinutes' | 'breakMinutes' | 'totalSessions', value: string): void {
+    if (this.isRunning) {
+      return;
+    }
 
-    let minutes = this.minutesOf(mode);
-    let seconds = this.secondsOf(mode);
-
-    if (part === 'minutes') {
-      minutes = number;
+    if (part === 'sessionMinutes') {
+      this.sessionMinutes = this.clamp(value, 1, 180, this.sessionMinutes);
+    } else if (part === 'breakMinutes') {
+      this.breakMinutes = this.clamp(value, 1, 60, this.breakMinutes);
     } else {
-      seconds = Math.min(59, number);
+      this.totalSessions = this.clamp(value, 1, 8, this.totalSessions);
     }
 
-    this.durations[mode] = minutes * 60 + seconds;
-    localStorage.setItem('studywell-durations', JSON.stringify(this.durations));
+    localStorage.setItem('studywell-plan', JSON.stringify({
+      sessionMinutes: this.sessionMinutes,
+      breakMinutes: this.breakMinutes,
+      totalSessions: this.totalSessions
+    }));
 
-    if (this.mode === mode) {
-      this.stopTicker();
-      this.finishBackendSession(false);
-      this.remainingSeconds = this.durations[mode];
-    }
-  }
-
-  selectMode(mode: TimerMode): void {
-    this.stopTicker();
-    this.finishBackendSession(false);
-    this.mode = mode;
-    this.remainingSeconds = this.durations[mode];
+    this.resetPlan();
   }
 
   toggle(): void {
@@ -126,17 +132,8 @@ export class FocusTimer {
       return;
     }
 
-    this.isRunning = true;
-    this.endsAt = Date.now() + this.remainingSeconds * 1000;
-    this.ticker = setInterval(() => this.tick(), 500);
-
-    if (this.mode === 'Focus') {
-      if (!this.sessionActive) {
-        this.startBackendSession();
-      } else if (this.faceScanEnabled && this.sessionId !== null) {
-        this.beginScanning(this.sessionId);
-      }
-    }
+    this.notice = '';
+    this.startRunning();
   }
 
   pause(): void {
@@ -151,9 +148,7 @@ export class FocusTimer {
   }
 
   reset(): void {
-    this.stopTicker();
-    this.finishBackendSession(false);
-    this.remainingSeconds = this.durations[this.mode];
+    this.resetPlan();
   }
 
   setScan(enabled: boolean): void {
@@ -162,19 +157,14 @@ export class FocusTimer {
 
     if (!enabled) {
       this.faceScan.stopScanning();
-    } else if (this.isRunning && this.sessionId !== null) {
+    } else if (this.isRunning && this.phase === 'focus' && this.sessionId !== null) {
       this.beginScanning(this.sessionId);
     }
   }
 
   // Call this when the user logs out.
   stopAll(): void {
-    this.stopTicker();
-    this.finishBackendSession(false);
-
-    this.mode = 'Focus';
-    this.remainingSeconds = this.durations['Focus'];
-    this.sessionsStarted = 0;
+    this.resetPlan();
 
     this.sessionsToday = 0;
     this.minutesToday = 0;
@@ -190,7 +180,7 @@ export class FocusTimer {
 
         const completed = list.filter(s => s.completed && s.startedAt);
 
-        const startedToday = list.filter(
+        const finishedToday = list.filter(
           s => s.endedAt && String(s.startedAt).startsWith(today)
         );
 
@@ -198,7 +188,7 @@ export class FocusTimer {
           s => String(s.startedAt).startsWith(today)
         ).length;
 
-        this.minutesToday = startedToday.reduce(
+        this.minutesToday = finishedToday.reduce(
           (sum, s) => sum + (s.durationMinutes ?? 0),
           0
         );
@@ -231,6 +221,30 @@ export class FocusTimer {
 
   // ---- inside the timer ----
 
+  private clamp(value: any, min: number, max: number, fallback: number): number {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+      return fallback;
+    }
+
+    return Math.max(min, Math.min(max, Math.round(number)));
+  }
+
+  private startRunning(): void {
+    this.isRunning = true;
+    this.endsAt = Date.now() + this.remainingSeconds * 1000;
+    this.ticker = setInterval(() => this.tick(), 500);
+
+    if (this.phase === 'focus') {
+      if (!this.sessionActive) {
+        this.startBackendSession();
+      } else if (this.faceScanEnabled && this.sessionId !== null) {
+        this.beginScanning(this.sessionId);
+      }
+    }
+  }
+
   private tick(): void {
     this.remainingSeconds = Math.max(
       0,
@@ -238,7 +252,7 @@ export class FocusTimer {
     );
 
     if (this.remainingSeconds <= 0) {
-      this.complete();
+      this.phaseEnded();
     }
   }
 
@@ -252,38 +266,62 @@ export class FocusTimer {
     }
   }
 
-  private complete(): void {
-    const finishedMode = this.mode;
-
+  private phaseEnded(): void {
     this.stopTicker();
     this.remainingSeconds = 0;
 
-        if (finishedMode === 'Focus') {
+    if (this.phase === 'focus') {
+      // one last scan right at the end of the focus period
       if (this.faceScanEnabled && this.sessionId !== null) {
-        void this.faceScan.scanAndSend(this.sessionId); // one last scan at the end
+        void this.faceScan.scanAndSend(this.sessionId);
       }
 
       this.finishBackendSession(true);
+
+      if (this.currentSession >= this.totalSessions) {
+        this.finishPlan();
+        return;
+      }
+
+      this.phase = 'break';
+      this.remainingSeconds = this.breakMinutes * 60;
+      this.notice = `Session ${this.currentSession} complete! Time for a ${this.breakMinutes} minute break ☕`;
+      this.startRunning();
+
+    } else {
+      this.currentSession++;
+      this.phase = 'focus';
+      this.remainingSeconds = this.sessionMinutes * 60;
+      this.notice = `Break is over. Starting session ${this.currentSession} of ${this.totalSessions} 📚`;
+      this.startRunning();
     }
-
-    this.remainingSeconds = this.durations[finishedMode];
-
-    setTimeout(() => {
-      alert(
-        finishedMode === 'Focus'
-          ? 'Great job! Your focus session is complete 🎉'
-          : 'Break is over. Ready to focus?'
-      );
-    }, 0);
   }
 
-  // ---- saving the session and running the scans ----
+  private finishPlan(): void {
+    this.phase = 'focus';
+    this.currentSession = 1;
+    this.remainingSeconds = this.sessionMinutes * 60;
+    this.notice = '';
+
+    setTimeout(() => alert('Great job! You completed all your sessions 🎉'), 0);
+  }
+
+  private resetPlan(): void {
+    this.stopTicker();
+    this.finishBackendSession(false);
+
+    this.phase = 'focus';
+    this.currentSession = 1;
+    this.remainingSeconds = this.sessionMinutes * 60;
+    this.notice = '';
+  }
+
+  // ---- saving each focus period and running the scans ----
 
   private startBackendSession(): void {
     const token = ++this.sessionToken;
 
     this.sessionActive = true;
-    this.sessionsStarted++;
     this.sessionPlannedSeconds = this.remainingSeconds;
     this.sessionStartedAt = localDateTime();
 
@@ -299,7 +337,7 @@ export class FocusTimer {
 
         this.sessionId = session.id;
 
-        if (this.faceScanEnabled && this.isRunning) {
+        if (this.faceScanEnabled && this.isRunning && this.phase === 'focus') {
           this.beginScanning(session.id);
         }
       },
@@ -309,11 +347,10 @@ export class FocusTimer {
 
   private beginScanning(sessionId: number): void {
     const minutes = Math.max(1, Math.round(this.sessionPlannedSeconds / 60));
-    const sessions = Math.max(1, this.sessionsStarted);
 
     this.api
       .get<{ scanIntervalMinutes: number }>(
-        `scan-interval?timerMinutes=${minutes}&sessions=${sessions}`
+        `scan-interval?timerMinutes=${minutes}&sessions=${this.totalSessions}`
       )
       .subscribe({
         next: res => this.faceScan.startScanning(sessionId, res.scanIntervalMinutes),

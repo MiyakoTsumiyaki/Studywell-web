@@ -98,7 +98,30 @@ export class FaceScan {
       localStorage.removeItem('studywell-camera-id');
     }
   }
+  // Opens the camera briefly and reports whether it works and sees a face.
+    async testCamera(): Promise<{ cameraName: string; faceFound: boolean }> {
+      await this.loadModels();
 
+      const stream = await this.openStream();
+
+      try {
+        const cameraName = stream.getVideoTracks()[0]?.label || 'your camera';
+
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        video.muted = true;
+        video.playsInline = true;
+        await video.play();
+
+        await new Promise(resolve => setTimeout(resolve, 1200));
+
+        const scores = await this.detect(video);
+
+        return { cameraName, faceFound: scores !== null };
+      } finally {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    }
   async listCameras(): Promise<MediaDeviceInfo[]> {
     const devices = await navigator.mediaDevices.enumerateDevices();
 

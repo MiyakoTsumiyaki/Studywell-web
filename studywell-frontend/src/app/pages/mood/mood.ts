@@ -1,6 +1,28 @@
 import { Component, ElementRef, ViewChild, OnDestroy, OnInit } from '@angular/core';
 import { Api } from '../../services/api';
-import { FaceScan, MoodScores, moodLabel, moodLabelFromEntity, moodPercentages} from '../../services/face-scan';
+import {
+  FaceScan,
+  MoodScores,
+  moodLabel,
+  moodLabelFromEntity,
+  moodPercentages
+} from '../../services/face-scan';
+import { Tips } from '../../services/tips';
+
+interface SessionScan {
+  time: string;
+  mood: string;
+}
+
+interface SessionGroup {
+  id: number;
+  startedAt: string;
+  title: string;
+  summary: string;
+  scans: SessionScan[];
+  focusScore: number | null;
+  stressScore: number | null;
+}
 
 @Component({
   selector: 'app-mood',
@@ -12,16 +34,25 @@ export class Mood implements OnInit, OnDestroy {
 
   @ViewChild('cameraVideo') cameraVideo!: ElementRef<HTMLVideoElement>;
 
+  // camera preview
   stream: MediaStream | null = null;
   cameraActive = false;
   cameraError = '';
+  cameras: MediaDeviceInfo[] = [];
+  selectedCameraId = '';
 
+  // scan result
   scanning = false;
   resultEmoji = '😊';
   resultTitle = 'Waiting for Detection';
-  resultText = 'Open the camera, then press Scan My Mood. Only the mood scores are saved, never your picture.';
+  resultText = 'Press Quick Scan to check your mood. Only the mood scores are saved, never your picture.';
+  resultDetail = '';
+
+  aiTip = '';
+  tipLoading = false;
 
   moodHistory: any[] = [];
+  sessionGroups: SessionGroup[] = [];
 
   dateLabel = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -40,12 +71,16 @@ export class Mood implements OnInit, OnDestroy {
 
   constructor(
     private api: Api,
-    private faceScan: FaceScan
+    private faceScan: FaceScan,
+    private tips: Tips
   ) {}
 
   ngOnInit(): void {
     this.loadHistory();
+    this.loadCameras();
   }
+
+  // ---- history and per-session timeline ----
 
   loadHistory(): void {
     this.api.get<any[]>('face-moods').subscribe({
@@ -61,6 +96,8 @@ export class Mood implements OnInit, OnDestroy {
               minute: '2-digit'
             })
           }));
+
+        this.buildSessionGroups(list);
       },
       error: () => {
         this.cameraError = 'Could not load your mood history.';
@@ -71,9 +108,111 @@ export class Mood implements OnInit, OnDestroy {
   get recentHistory(): any[] {
     return this.moodHistory.slice(0, 10);
   }
+
+  private buildSessionGroups(list: any[]): void {
+    const bySession = new Map<number, any[]>();
+
+    for (const item of list) {
+      const session = item.pomodoroSession;
+
+      if (!session) {
+        continue; // Quick Scans outside a focus session
+      }
+
+      const items = bySession.get(session.id) ?? [];
+      items.push(item);
+      bySession.set(session.id, items);
+    }
+
+    const groups: SessionGroup[] = [...bySession.values()].map(items => {
+      const sorted = [...items].sort((a, b) =>
+        String(a.detectedAt).localeCompare(String(b.detectedAt))
+      );
+
+      const session = sorted[0].pomodoroSession;
+
+      const scans: SessionScan[] = sorted.map(item => ({
+        time: new Date(item.detectedAt).toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        mood: moodLabelFromEntity(item)
+      }));
+
+      const first = scans[0].mood;
+      const last = scans[scans.length - 1].mood;
+
+      let summary: string;
+
+      if (scans.length === 1) {
+        summary = `Only one scan in this session: ${first}.`;
+      } else if (scans.every(scan => scan.mood === first)) {
+        summary = `You stayed ${first} throughout this session.`;
+      } else {
+        summary = `You started ${first} and ended ${last}.`;
+      }
+
+      const started = String(session.startedAt ?? '');
+
+      const when = started
+        ? new Date(started).toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : 'Focus session';
+
+      return {
+        id: session.id,
+        startedAt: started,
+        title: `${when} · ${session.durationMinutes ?? '?'} min`,
+        summary,
+        scans,
+        focusScore: null,
+        stressScore: null
+      };
+    });
+
+    this.sessionGroups = groups
+      .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+      .slice(0, 5);
+
+    // the backend's own analysis of each session (focus and stress scores)
+    for (const group of this.sessionGroups) {
+      this.api.get<any>(`session-analytics/${group.id}`).subscribe({
+        next: res => {
+          group.focusScore = Math.round(res.focusScore ?? 0);
+          group.stressScore = Math.round(res.stressScore ?? 0);
+        },
+        error: () => { }
+      });
+    }
+  }
+
+  // ---- camera preview ----
+
+  async loadCameras(): Promise<void> {
+    try {
+      this.cameras = await this.faceScan.listCameras();
+      this.selectedCameraId = this.faceScan.cameraId;
+    } catch {
+      this.cameras = [];
+    }
+  }
+
+  async changeCamera(id: string): Promise<void> {
+    this.faceScan.setCameraId(id);
+    this.selectedCameraId = id;
+
+    if (this.cameraActive) {
+      this.stopCamera();
+      await this.startCamera();
+    }
+  }
+
   async startCamera(): Promise<void> {
     this.cameraError = '';
-    console.log('1. Open Camera clicked');
 
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
@@ -81,48 +220,25 @@ export class Mood implements OnInit, OnDestroy {
         return;
       }
 
-      console.log('2. asking the browser for the camera...');
-      this.stream = await this.withTimeout(this.faceScan.openStream(), 10000);
-      console.log('3. got the camera:', this.stream.getVideoTracks()[0]?.label);
+      this.stream = await this.openPreviewStream();
 
       const video = this.cameraVideo.nativeElement;
       video.srcObject = this.stream;
+      video.muted = true;
+      video.playsInline = true;
 
-      try {
-        await this.withTimeout(video.play(), 5000);
-        console.log('4. video is playing');
-      } catch (playError) {
-        // the video has autoplay, so we continue even if play() is slow
-        console.warn('4. play() was slow or failed:', playError);
-      }
+      // do not wait for play(): the video has autoplay, and waiting can hang
+      video.play().catch(err => console.warn('play() was slow or failed:', err));
 
       this.cameraActive = true;
-      console.log('5. camera marked active');
 
       await this.loadCameras();
-      console.log('6. camera list loaded');
 
     } catch (error: any) {
       this.stopCamera();
       console.error('Camera error:', error);
-      this.cameraError =
-        `Unable to access the camera (${error?.name ?? 'Error'}: ${error?.message ?? 'unknown'}). ` +
-        'Please check your camera and permission, then try again.';
+      this.cameraError = this.describeCameraError(error);
     }
-  }
-
-  private withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error(`Timed out after ${ms / 1000} seconds`)),
-        ms
-      );
-
-      promise.then(
-        value => { clearTimeout(timer); resolve(value); },
-        error => { clearTimeout(timer); reject(error); }
-      );
-    });
   }
 
   stopCamera(): void {
@@ -138,40 +254,78 @@ export class Mood implements OnInit, OnDestroy {
     this.cameraActive = false;
   }
 
-    async scanMood(): Promise<void> {
-    if (!this.cameraActive || this.scanning) return;
+  // asks for the camera, but gives up after 10 seconds instead of hanging
+  private openPreviewStream(): Promise<MediaStream> {
+    let timedOut = false;
 
-    this.beginScan();
+    const streamPromise = this.faceScan.openStream();
 
-    try {
-      this.showScores(await this.faceScan.detect(this.cameraVideo.nativeElement));
-    } catch (error) {
-      this.scanFailed(error);
-    } finally {
-      this.scanning = false;
+    // if the camera answers after we gave up, switch it off again
+    streamPromise
+      .then(stream => {
+        if (timedOut) {
+          stream.getTracks().forEach(track => track.stop());
+        }
+      })
+      .catch(() => { });
+
+    const timeout = new Promise<never>((_, reject) => {
+      setTimeout(() => {
+        timedOut = true;
+        reject(new Error('Timed out'));
+      }, 10000);
+    });
+
+    return Promise.race([streamPromise, timeout]);
+  }
+
+  private describeCameraError(error: any): string {
+    if (String(error?.message).includes('Timed out')) {
+      return 'The camera did not respond. Close other apps or tabs using it, or try another USB port.';
+    }
+
+    switch (error?.name) {
+      case 'NotAllowedError':
+        return 'Camera permission is blocked for this site. Click the icon in the address bar and allow the camera.';
+      case 'NotReadableError':
+        return 'The camera is being used by another app or tab. Close it and try again.';
+      case 'NotFoundError':
+        return 'No camera was found. Check that it is plugged in.';
+      case 'OverconstrainedError':
+        return 'The saved camera is not available. Choose "Default camera" in the list.';
+      default:
+        return `Could not open the camera (${error?.name ?? 'error'}).`;
     }
   }
+
+  // ---- scanning ----
 
   async quickScan(): Promise<void> {
     if (this.scanning) return;
 
-    this.beginScan();
-
-    try {
-      this.showScores(await this.faceScan.scanOnce());
-    } catch (error) {
-      this.scanFailed(error);
-    } finally {
-      this.scanning = false;
-    }
-  }
-
-  private beginScan(): void {
     this.scanning = true;
     this.cameraError = '';
     this.resultEmoji = '🔍';
     this.resultTitle = 'Scanning...';
-    this.resultText = 'Hold still and look at the camera. The first scan takes a few seconds.';
+    this.resultText = 'Look at the camera. The first scan takes a few seconds.';
+    this.resultDetail = '';
+
+    try {
+      // use the open preview if there is one, so the camera is not opened twice
+      const scores = this.cameraActive
+        ? await this.faceScan.detect(this.cameraVideo.nativeElement)
+        : await this.faceScan.scanOnce();
+
+      this.showScores(scores);
+
+    } catch (error: any) {
+      console.error(error);
+      this.resultEmoji = '⚠️';
+      this.resultTitle = 'Scan failed';
+      this.resultText = this.describeCameraError(error);
+    } finally {
+      this.scanning = false;
+    }
   }
 
   private showScores(scores: MoodScores | null): void {
@@ -187,21 +341,35 @@ export class Mood implements OnInit, OnDestroy {
     this.resultEmoji = this.getMoodEmoji(label);
     this.resultTitle = label;
     this.resultText = 'Saved to your mood history. Only the scores are stored, never your picture.';
+    this.resultDetail = Object.entries(moodPercentages(scores))
+      .map(([name, value]) => `${name} ${value}%`)
+      .join(' · ');
 
     this.faceScan.save(scores).subscribe({
-      next: () => this.loadHistory(),
+      next: () => {
+        this.loadHistory();
+        this.loadTip();
+      },
       error: err => {
         this.resultText = `Detected, but it could not be saved (server error ${err?.status ?? 'unknown'}).`;
       }
     });
   }
 
-  private scanFailed(error: any): void {
-    console.error(error);
-    this.resultEmoji = '⚠️';
-    this.resultTitle = 'Scan failed';
-    this.resultText = `Something went wrong while scanning (${error?.name ?? 'error'}). Please try again.`;
+  async loadTip(): Promise<void> {
+    this.tipLoading = true;
+
+    try {
+      this.aiTip = await this.tips.getTip();
+    } catch (error) {
+      console.warn('Could not load tip', error);
+      this.aiTip = '';
+    } finally {
+      this.tipLoading = false;
+    }
   }
+
+  // ---- display helpers ----
 
   getMoodEmoji(mood: string): string {
     const found = this.moods.find(item => item.name === mood);
@@ -222,23 +390,5 @@ export class Mood implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopCamera();
-  }
-
-    cameras: MediaDeviceInfo[] = [];
-  selectedCameraId = '';
-
-  async loadCameras(): Promise<void> {
-    this.cameras = await this.faceScan.listCameras();
-    this.selectedCameraId = this.faceScan.cameraId;
-  }
-
-  async changeCamera(id: string): Promise<void> {
-    this.faceScan.setCameraId(id);
-    this.selectedCameraId = id;
-
-    if (this.cameraActive) {
-      this.stopCamera();
-      await this.startCamera();
-    }
   }
 }

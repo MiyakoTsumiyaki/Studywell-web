@@ -607,3 +607,170 @@
   border-radius: 10px; 
   border: 1px solid #f2c9d2; 
 }
+
+.camera-test-result { 
+  text-align: center; 
+  margin: 14px auto 0; 
+  max-width: 560px; 
+  font-size: 14px; 
+  color: #806b79; 
+}
+
+.camera-test-result.ok { 
+  color: #2e7d32; 
+}
+
+.camera-test-result.fail { 
+  color: #c62828; 
+}
+
+.session-badge { 
+  text-align: center; 
+  font-weight: 700; 
+  color: #950b1c; 
+  margin: 14px 0 0; 
+}
+
+.session-notice { 
+  text-align: center; 
+  font-size: 14px; 
+  color: #7a0c1b; 
+  background: #fff0f1; 
+  border-radius: 12px; 
+  padding: 8px 14px; 
+  margin: 10px auto 0; 
+  max-width: 420px; 
+}
+
+.plan-settings { 
+  margin-top: 24px; 
+  padding-top: 18px; 
+  border-top: 1px solid #f3e5e9; 
+}
+
+.plan-settings h3 { 
+  text-align: center; 
+  margin: 0 0 12px; 
+  font-size: 16px; 
+}
+
+.plan-grid { 
+  display: flex; 
+  gap: 14px; 
+  justify-content: center; 
+  flex-wrap: wrap; 
+}
+
+.plan-grid label { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 6px; 
+  font-size: 13px; 
+  color: #806b79; 
+}
+
+.plan-grid input { 
+  width: 110px; 
+  padding: 9px 10px; 
+  border: 1px solid #ead9df; 
+  border-radius: 10px; 
+  font-size: 14px; 
+}
+
+.plan-grid input:disabled { 
+  opacity: 0.5; 
+}
+
+.plan-hint { 
+  text-align: center; 
+  font-size: 13px; 
+  color: #806b79; 
+  margin-top: 10px; 
+}
+
+.session-moods {
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 18px;
+  margin-top: 25px;
+  box-shadow: 0 4px 15px rgba(149, 11, 28, 0.06);
+}
+
+.session-moods h2 { 
+  color: #950b1c; 
+  margin: 0 0 8px; 
+}
+
+.session-moods > p { 
+  color: #777; 
+  margin: 0 0 18px; 
+}
+
+.session-card {
+  border: 1px solid #f0dfe5;
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  background: #fffafb;
+}
+
+.session-head { 
+  display: flex; 
+  justify-content: space-between; 
+  gap: 10px; 
+  margin-bottom: 14px; 
+  font-size: 14px; 
+}
+
+.session-head span { 
+  color: #806b79; 
+}
+
+.session-timeline { 
+  display: flex; 
+  align-items: center; 
+  flex-wrap: wrap; 
+  gap: 8px; 
+}
+
+.timeline-step { 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  min-width: 64px; 
+}
+
+.step-emoji { 
+  font-size: 30px; 
+}
+
+.timeline-step small { 
+  font-size: 12px; 
+  color: #28191c; 
+}
+
+.timeline-step .step-time { 
+  color: #806b79; 
+}
+
+.timeline-arrow { 
+  color: #b90e22; 
+  font-weight: 700; 
+}
+
+.session-summary { 
+  margin: 14px 0 0; 
+  font-size: 14px; 
+  color: #5b3a43; 
+}
+
+.session-scores { 
+  margin: 6px 0 0; 
+  font-size: 13px; 
+  color: #950b1c; 
+  font-weight: 600; 
+}
+
+.session-empty { 
+  color: #806b79; 
+}

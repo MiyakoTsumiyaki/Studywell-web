@@ -30,5 +30,9 @@ public interface FaceMoodRepository
         Long userId,
         LocalDateTime start,
         LocalDateTime end
-);
+        );
+long countByUserIdAndDetectedAtBetween(
+        Long userId, LocalDateTime start, LocalDateTime end);
+
+Optional<FaceMood> findFirstByUserIdOrderByDetectedAtDesc(Long userId);
 }
