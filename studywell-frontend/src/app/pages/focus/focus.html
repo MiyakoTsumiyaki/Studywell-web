@@ -1,6 +1,8 @@
 
+
 <div class="focus-page">
 
+  <!-- HEADER -->
   <header class="page-header">
     <div>
       <h1>Focus Timer ⏱️</h1>
@@ -9,95 +11,125 @@
     <span class="date-label">{{ todayLabel }}</span>
   </header>
 
+  <!-- MAIN CONTENT -->
   <section class="focus-container">
 
+    <!-- TIMER CARD -->
     <div class="timer-card">
-  <h2>{{ isBreak ? 'Break Time!' : 'Time to Focus!' }}</h2>
-  <p>Small steps lead to big achievements.</p>
+      <h2>Time to Focus!</h2>
+      <p>Small steps lead to big achievements.</p>
 
-  <div
-    class="timer-circle"
-    [style.background]="'conic-gradient(from -90deg, #b90e22 ' + timerProgress + '%, #f2dce4 0)'">
+      <div
+        class="timer-circle"
+        [style.background]="'conic-gradient(from -90deg, #b90e22 ' + timerProgress + '%, #f2dce4 0)'">
 
-    <div class="timer-content">
-      <span class="timer-icon">{{ isBreak ? '☕' : '🍅' }}</span>
-      <h1>{{ formattedTime }}</h1>
-      <p>{{ phaseLabel }}</p>
+        <div class="timer-content">
+          <span class="timer-icon">🍅</span>
+          <h1>{{ formattedTime }}</h1>
+          <p>{{ selectedMode === 'Focus' ? 'FOCUS TIME' : 'SHORT BREAK' }}</p>
+        </div>
+      </div>
+
+      <!-- SESSION SETTINGS -->
+      <div class="session-settings">
+        <h3>Number of Sessions</h3>
+
+        <select
+          [value]="selectedSessions"
+          (change)="updateSessions($any($event.target).value)">
+          <option value="1">1 Session</option>
+          <option value="2">2 Sessions</option>
+          <option value="3">3 Sessions</option>
+          <option value="4">4 Sessions</option>
+          <option value="5">5 Sessions</option>
+          <option value="6">6 Sessions</option>
+          <option value="7">7 Sessions</option>
+          <option value="8">8 Sessions</option>
+          <option value="9">9 Sessions</option>
+          <option value="10">10 Sessions</option>
+        </select>
+
+        <p>
+          {{ selectedSessions }} Focus Session{{ selectedSessions > 1 ? 's' : '' }}
+        </p>
+      </div>
+
+      <!-- DURATION SETTINGS -->
+      <div class="duration-settings">
+
+        <div class="duration-group">
+          <h3>Focus Duration</h3>
+          <div class="time-inputs">
+            <label>
+              <input type="number" min="0" max="180"
+                [value]="focusMinutes"
+                (change)="updateDuration('Focus', 'minutes', $any($event.target).value)">
+              <span>Minutes</span>
+            </label>
+
+            <b>:</b>
+
+            <label>
+              <input type="number" min="0" max="59"
+                [value]="focusSeconds"
+                (change)="updateDuration('Focus', 'seconds', $any($event.target).value)">
+              <span>Seconds</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="duration-group">
+          <h3>Short Break Duration</h3>
+          <div class="time-inputs">
+            <label>
+              <input type="number" min="0" max="180"
+                [value]="shortBreakMinutes"
+                (change)="updateDuration('Short Break', 'minutes', $any($event.target).value)">
+              <span>Minutes</span>
+            </label>
+
+            <b>:</b>
+
+            <label>
+              <input type="number" min="0" max="59"
+                [value]="shortBreakSeconds"
+                (change)="updateDuration('Short Break', 'seconds', $any($event.target).value)">
+              <span>Seconds</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TIMER CONTROLS -->
+      <div class="timer-controls">
+
+        <button class="start-button" (click)="startPause()">
+          {{ isRunning ? '⏸ Pause' : '▶ Start' }}
+        </button>
+
+        <div class="scan-option">
+          @if (faceScanEnabled && scanStatus) {
+            <p class="scan-status">{{ scanStatus }}</p>
+          }
+
+          <label class="scan-toggle">
+            <input
+              type="checkbox"
+              [checked]="faceScanEnabled"
+              (change)="toggleScan($any($event.target).checked)">
+            Mood scan while focusing (the camera switches on briefly, no pictures are saved)
+          </label>
+        </div>
+
+        <button class="reset-button" (click)="resetTimer()">
+          ↻ Reset
+        </button>
+
+      </div>
     </div>
 
-  </div>
-
-  <p class="session-badge">{{ sessionLabel }}</p>
-
-  @if (notice) {
-    <p class="session-notice">{{ notice }}</p>
-  }
-
-  <div class="timer-controls">
-    <button class="start-button" (click)="startPause()">
-      {{ isRunning ? '⏸ Pause' : '▶ Start' }}
-    </button>
-
-    <button class="reset-button" (click)="resetTimer()">
-      ↻ Reset
-    </button>
-  </div>
-
-  <label class="scan-toggle">
-    <input
-      type="checkbox"
-      [checked]="faceScanEnabled"
-      (change)="toggleScan($any($event.target).checked)">
-    Mood scan while focusing (the camera switches on briefly, no pictures are saved)
-  </label>
-
-  @if (faceScanEnabled && scanStatus) {
-    <p class="scan-status">{{ scanStatus }}</p>
-  }
-
-  <div class="plan-settings">
-    <h3>Session Plan</h3>
-
-    <div class="plan-grid">
-      <label>
-        <span>Session length (minutes)</span>
-        <input
-          type="number"
-          min="1"
-          max="180"
-          [value]="sessionMinutes"
-          [disabled]="isRunning"
-          (change)="updatePlan('sessionMinutes', $any($event.target).value)">
-      </label>
-
-      <label>
-        <span>Break length (minutes)</span>
-        <input
-          type="number"
-          min="1"
-          max="60"
-          [value]="breakMinutes"
-          [disabled]="isRunning || totalSessions < 2"
-          (change)="updatePlan('breakMinutes', $any($event.target).value)">
-      </label>
-
-      <label>
-        <span>Number of sessions</span>
-        <input
-          type="number"
-          min="1"
-          max="8"
-          [value]="totalSessions"
-          [disabled]="isRunning"
-          (change)="updatePlan('totalSessions', $any($event.target).value)">
-      </label>
-    </div>
-
-    <p class="plan-hint">{{ planSummary }}</p>
-  </div>
-
-</div>
-
+    <!-- RIGHT SIDE: TETAP -->
     <div class="focus-side">
 
       <div class="session-card">
@@ -138,7 +170,9 @@
       </div>
 
     </div>
+  </section>
 
+  <!-- POMODORO GUIDE: TETAP -->
   <section class="focus-bottom">
     <h2>How Pomodoro Works 🍅</h2>
 
@@ -164,3 +198,5 @@
 
     </div>
   </section>
+
+</div>

@@ -1,5 +1,6 @@
 <div class="dashboard-content">
 
+  <!-- HEADER -->
   <header class="topbar">
     <div class="greeting">
       <span class="wave">👋</span>
@@ -15,8 +16,10 @@
     </div>
   </header>
 
+  <!-- TOP SECTION -->
   <section class="top-section">
 
+    <!-- HERO -->
     <div class="hero">
       <div class="hero-content">
         <h1>Study Smart,<br><span>Live Well!</span></h1>
@@ -24,7 +27,9 @@
           Plan your schedule, look after your mental health,<br>
           and reach your goals with StudyWell!
         </p>
-        <button type="button" routerLink="/focus">Start Now →</button>
+        <button type="button" routerLink="/focus">
+          Start Now →
+        </button>
       </div>
 
       <div class="hero-art">
@@ -32,6 +37,7 @@
       </div>
     </div>
 
+    <!-- STATISTICS -->
     <div class="summary-grid">
 
       <div class="summary-card">
@@ -40,7 +46,9 @@
           <p>Tasks Done</p>
           <h2>{{ tasksDone }} / {{ tasksTotal }}</h2>
         </div>
-        <div class="mini-bar red-bar"><span [style.width.%]="tasksPct"></span></div>
+        <div class="mini-bar red-bar">
+          <span [style.width.%]="tasksPct"></span>
+        </div>
       </div>
 
       <div class="summary-card">
@@ -49,7 +57,9 @@
           <p>Focus Time</p>
           <h2>{{ timer.minutesToday }} min</h2>
         </div>
-        <div class="mini-bar yellow-bar"><span [style.width.%]="focusPct"></span></div>
+        <div class="mini-bar yellow-bar">
+          <span [style.width.%]="focusPct"></span>
+        </div>
       </div>
 
       <div class="summary-card">
@@ -58,7 +68,9 @@
           <p>Mood Today</p>
           <h2>{{ moodText }}</h2>
         </div>
-        <div class="mini-bar yellow-bar"><span [style.width.%]="wellnessPct"></span></div>
+        <div class="mini-bar yellow-bar">
+          <span [style.width.%]="wellnessPct"></span>
+        </div>
       </div>
 
       <div class="summary-card">
@@ -67,14 +79,18 @@
           <p>Wellbeing Score</p>
           <h2>{{ scoreText }}</h2>
         </div>
-        <div class="mini-bar purple-bar"><span [style.width.%]="wellnessPct"></span></div>
+        <div class="mini-bar purple-bar">
+          <span [style.width.%]="wellnessPct"></span>
+        </div>
       </div>
 
     </div>
   </section>
 
+  <!-- MIDDLE SECTION -->
   <section class="middle-section">
 
+    <!-- MY SCHEDULE -->
     <div class="panel schedule-panel">
       <div class="panel-heading">
         <h3>
@@ -90,8 +106,17 @@
         @for (item of todaySchedule; track item.id) {
           <div class="schedule-row">
             <span class="time">{{ item.time }}</span>
-            <i class="dot" [class.red-dot]="$index % 2 === 0" [class.yellow-dot]="$index % 2 === 1"></i>
-            <div class="task" [class.pink-task]="$index % 2 === 0" [class.yellow-task]="$index % 2 === 1">
+
+            <i
+              class="dot"
+              [class.red-dot]="$index % 2 === 0"
+              [class.yellow-dot]="$index % 2 === 1">
+            </i>
+
+            <div
+              class="task"
+              [class.pink-task]="$index % 2 === 0"
+              [class.yellow-task]="$index % 2 === 1">
               {{ item.title }}
             </div>
           </div>
@@ -101,112 +126,142 @@
       </div>
     </div>
 
-    <div class="panel focus-panel">
+    <!-- FOCUS TIMER BUTTON -->
+    <div class="panel action-panel">
+
       <div class="panel-heading">
         <h3>
           <img src="images/timer.png" alt="Focus Timer" class="focus-icon">
           Focus Timer
         </h3>
-        <a routerLink="/focus">See All →</a>
       </div>
 
-      <div class="timer-circle">
-        <div>
-          <strong>{{ timer.formattedTime }}</strong>
-          <span>{{ timer.mode === 'Focus' ? 'Focus Time' : timer.mode }}</span>
+      <div class="action-content">
+
+        <div class="action-icon focus-action-icon">
+          ⏱️
         </div>
-      </div>
 
-      <div class="timer-buttons">
-        <button class="play-button" type="button" (click)="timer.toggle()">
-          {{ timer.isRunning ? '❚❚' : '▶' }}
+        <h4>Ready to Focus?</h4>
+
+        <p>
+          Stay focused and make your study time productive.
+        </p>
+
+        <button type="button" routerLink="/focus">
+          Open Pomodoro →
         </button>
-        <button class="reset-button" type="button" (click)="timer.reset()">↻</button>
+
       </div>
     </div>
 
-    <div class="panel mood-panel">
+    <!-- MOOD TRACKER BUTTON -->
+    <div class="panel action-panel">
+
       <div class="panel-heading">
         <h3>
           <img src="images/mood.png" alt="Mood Tracker" class="mood-icon">
           Mood Tracker
         </h3>
-        <a routerLink="/mood">See All →</a>
       </div>
 
-      <p class="mood-question">
-        {{ moodToday ? 'Your latest scan today' : 'No scan yet today' }}
-      </p>
+      <div class="action-content">
 
-      <div class="mood-list">
-        @for (m of moodOptions; track m.name) {
-          <div class="mood-choice" [class.selected]="m.name === moodToday">
-            <span>{{ m.emoji }}</span>
-            <small>{{ m.name }}</small>
-          </div>
-        }
-      </div>
+        <div class="action-icon mood-action-icon">
+          😊
+        </div>
 
-      <div class="note-form">
-        <button type="button" routerLink="/mood">📷 Scan my mood</button>
+        <h4>How Are You Feeling?</h4>
+
+        <p>
+          Check your emotional wellbeing and understand your mood.
+        </p>
+
+        <button type="button" routerLink="/mood">
+          Open Mood Tracker →
+        </button>
+
       </div>
     </div>
 
   </section>
 
+  <!-- BOTTOM SECTION -->
   <section class="bottom-section">
 
-    <div class="panel progress-panel">
-      <div class="panel-heading">
-        <h3>
-          <img src="images/progress.png" alt="Your Progress" class="progress-icon">
-          Your Progress
-        </h3>
-        <a routerLink="/progress">See All →</a>
+    <!-- YOUR PROGRESS -->
+   
+<!-- YOUR PROGRESS -->
+<div class="panel progress-panel">
+
+  <div class="panel-heading">
+    <h3>
+      <img src="images/progress.png" alt="Your Progress" class="progress-icon">
+      Your Progress
+    </h3>
+    <a routerLink="/progress">See All →</a>
+  </div>
+
+  <div class="progress-list">
+
+    <!-- TASKS -->
+    <div class="progress-item">
+      <div
+        class="progress-ring"
+        [style.background]="ringStyle(tasksPct, '#b90e22')">
+        <strong>{{ tasksPct }}%</strong>
       </div>
-
-      <div class="progress-list">
-
-        <div class="progress-item">
-          <div class="progress-ring ring-red" [style.background]="ringStyle(tasksPct, '#b90e22')">
-            <strong>{{ tasksPct }}%</strong>
-          </div>
-          <span>Tasks</span>
-        </div>
-
-        <div class="progress-item">
-          <div class="progress-ring ring-yellow" [style.background]="ringStyle(focusPct, '#e8b830')">
-            <strong>{{ focusPct }}%</strong>
-          </div>
-          <span>Focus Goal</span>
-        </div>
-
-        <div class="progress-item">
-          <div class="progress-ring ring-pink" [style.background]="ringStyle(wellnessPct, '#e58aa0')">
-            <strong>{{ wellnessPct }}%</strong>
-          </div>
-          <span>Mental Wellness</span>
-        </div>
-
-        <div class="progress-item">
-          <div class="progress-ring ring-red" [style.background]="ringStyle(sessionsPct, '#b90e22')">
-            <strong>{{ sessionsPct }}%</strong>
-          </div>
-          <span>Sessions</span>
-        </div>
-
-      </div>
+      <span>Tasks</span>
     </div>
 
+    <!-- FOCUS GOAL -->
+    <div class="progress-item">
+      <div
+        class="progress-ring"
+        [style.background]="ringStyle(focusPct, '#e8b830')">
+        <strong>{{ focusPct }}%</strong>
+      </div>
+      <span>Focus Goal</span>
+    </div>
+
+    <!-- MENTAL WELLNESS -->
+    <div class="progress-item">
+      <div
+        class="progress-ring"
+        [style.background]="ringStyle(wellnessPct, '#e58aa0')">
+        <strong>{{ wellnessPct }}%</strong>
+      </div>
+      <span>Mental Wellness</span>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="progress-item">
+      <div
+        class="progress-ring"
+        [style.background]="ringStyle(sessionsPct, '#b90e22')">
+        <strong>{{ sessionsPct }}%</strong>
+      </div>
+      <span>Sessions</span>
+    </div>
+
+  </div>
+</div>
+
+
+    <!-- WELLBEING TIP -->
     <div class="wellbeing-banner">
+
       <div class="wellbeing-content">
         <h3>💡 Wellbeing Tip</h3>
-        <p>{{ tipLoading ? 'Thinking of a tip for you...' : tip }}</p>
+        <p>
+          {{ tipLoading ? 'Thinking of a tip for you...' : tip }}
+        </p>
       </div>
 
       <div class="sleeping-cat">
         <img src="images/cat-sleep.png" alt="StudyWell Cat sleeping">
       </div>
+
     </div>
 
   </section>
