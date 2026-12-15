@@ -74,8 +74,10 @@ export class Dashboard implements OnInit {
     }
 
     if (tasks) {
-      this.tasksTotal = tasks.length;
-      this.tasksDone = tasks.filter(t => t.status === 'COMPLETED').length;
+      const dueToday = tasks.filter(t => t.deadline === today);
+
+      this.tasksTotal = dueToday.length;
+      this.tasksDone = dueToday.filter(t => t.status === 'COMPLETED').length;
     }
 
     if (schedules) {
