@@ -352,4 +352,15 @@
   .progress-info {
     flex-direction: column;
   }
+
+  .wellbeing-hero .mood-chip {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: white;
+  color: #a50d25;
+  font-size: 12px;
+  font-weight: bold;
+}
 }

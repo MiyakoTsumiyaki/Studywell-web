@@ -9,11 +9,16 @@
     <span class="date-label">{{ todayDate }}</span>
   </header>
 
-  <section class="wellbeing-hero">
+    <section class="wellbeing-hero">
     <div>
       <span>🌷 Your Daily Reminder</span>
-      <h2>You deserve a break, too!</h2>
-      <p>Studying is important, but taking care of yourself matters just as much. Give yourself time to rest and recharge.</p>
+      <h2>{{ dailyReminder }}</h2>
+
+      @if (todayMood) {
+        <p class="mood-chip">Today's mood: {{ moodEmoji }} {{ todayMood }}</p>
+      }
+
+      <p>{{ selfCareTip }}</p>
     </div>
     <div class="hero-emoji">💗</div>
   </section>

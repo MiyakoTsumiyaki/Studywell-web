@@ -1,6 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { FocusTimer, TimerMode } from '../../services/focus-timer';
+import { Tips } from '../../services/tips';
 
 @Component({
   selector: 'app-focus',
@@ -17,10 +18,13 @@ export class Focus implements OnInit {
     day: 'numeric'
   });
 
-  constructor(public timer: FocusTimer) {}
+  focusTip = 'Put your phone away, remove distractions, and focus on one task at a time.';
+
+  constructor(public timer: FocusTimer, private tips: Tips) {}
 
   ngOnInit(): void {
     this.timer.loadStats();
+    this.tips.getFocusTip().then(tip => this.focusTip = tip);
   }
 
   get selectedMode(): string {

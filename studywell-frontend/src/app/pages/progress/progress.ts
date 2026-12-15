@@ -1,5 +1,6 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { Api } from '../../services/api';
+import { FocusTimer } from '../../services/focus-timer';
 
 @Component({
   selector: 'app-progress',
@@ -7,13 +8,12 @@ import { Component } from '@angular/core';
   templateUrl: './progress.html',
   styleUrl: './progress.css',
 })
-export class Progress {
+export class Progress implements OnInit {
 
-  tasks: any[] = [];
+  tasks: { completed: boolean }[] = [];
 
   totalSessions = 0;
-  totalFocusSeconds = 0;
-  focusStreak = 0;
+  totalFocusMinutes = 0;
 
   todayDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -22,28 +22,38 @@ export class Progress {
     day: 'numeric'
   });
 
-  constructor() {
-    this.loadProgress();
+  constructor(
+    private api: Api,
+    private timer: FocusTimer
+  ) {}
+
+  ngOnInit(): void {
+    // the streak is worked out by the shared timer service
+    this.timer.loadStats();
+
+    this.api.get<any[]>('tasks').subscribe({
+      next: list => {
+        this.tasks = list.map(task => ({
+          completed: task.status === 'COMPLETED'
+        }));
+      },
+      error: () => { }
+    });
+
+    this.api.get<any[]>('pomodoro').subscribe({
+      next: list => {
+        this.totalSessions = list.filter(s => s.completed).length;
+
+        this.totalFocusMinutes = list
+          .filter(s => s.endedAt)
+          .reduce((sum, s) => sum + (s.durationMinutes ?? 0), 0);
+      },
+      error: () => { }
+    });
   }
 
-  loadProgress(): void {
-    const savedTasks = localStorage.getItem('studywell-tasks');
-
-    this.tasks = savedTasks ? JSON.parse(savedTasks) : [];
-
-    const savedFocus = localStorage.getItem('studywell-focus');
-
-    if (savedFocus) {
-      const focusData = JSON.parse(savedFocus);
-
-      this.totalSessions = focusData.sessionCount || 0;
-      this.totalFocusSeconds = focusData.totalFocusSeconds || 0;
-      this.focusStreak = focusData.focusStreak || 0;
-    } else {
-      this.totalSessions = 0;
-      this.totalFocusSeconds = 0;
-      this.focusStreak = 0;
-    }
+  get focusStreak(): number {
+    return this.timer.streak;
   }
 
   get totalTasks(): number {
@@ -63,21 +73,13 @@ export class Progress {
       return 0;
     }
 
-    return Math.round(
-      (this.completedTasks / this.totalTasks) * 100
-    );
+    return Math.round((this.completedTasks / this.totalTasks) * 100);
   }
 
   get totalFocusHours(): string {
-    const hours = Math.floor(this.totalFocusSeconds / 3600);
-    const minutes = Math.floor((this.totalFocusSeconds % 3600) / 60);
+    const hours = Math.floor(this.totalFocusMinutes / 60);
+    const minutes = this.totalFocusMinutes % 60;
 
-    const seconds = this.totalFocusSeconds % 60;
-
-    if (hours === 0 && minutes === 0) {
-      return `${seconds}s`;
-    }
-
-    return `${hours}h ${minutes}m`;
+    return hours === 0 ? `${minutes}m` : `${hours}h ${minutes}m`;
   }
 }
