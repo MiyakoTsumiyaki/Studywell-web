@@ -5,8 +5,8 @@ public final class ScanIntervalPolicy {
     private ScanIntervalPolicy() {}
 
     public static int minutes(int timerMinutes, int sessionCount) {
-        if (timerMinutes > 45 && sessionCount > 1) return 30;
-        if (timerMinutes <= 45 && sessionCount <= 1) return 12;
+        if (timerMinutes > 45 && sessionCount > 1) return 10;
+        if (timerMinutes <= 45 && sessionCount <= 1) return 5;
         return 20; // mixed cases
     }
 }
